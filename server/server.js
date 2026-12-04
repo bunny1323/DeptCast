@@ -48,6 +48,19 @@ app.get("/", (req, res) => {
 
 app.use("/api", apiRoutes);
 
+// Express 5-compatible API 404: never fall through to the React SPA.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API route not found', path: req.originalUrl });
+});
+
+const clientDist = path.resolve(__dirname, '../client/dist');
+app.use(express.static(clientDist));
+
+// SPA fallback for browser navigation only. This regex excludes backend routes.
+app.get(/^\/(?!api(?:\/|$)|outputs(?:\/|$)).*/, (req, res) => {
+  res.sendFile(path.join(clientDist, 'index.html'));
+});
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server is running on port ${PORT}`);
 }).on('error', (err) => {

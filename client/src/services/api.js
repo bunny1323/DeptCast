@@ -1,10 +1,13 @@
 import axios from 'axios';
 
-let base_url = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-if (!base_url.endsWith('/api') && !base_url.endsWith('/api/')) {
-    base_url = base_url.replace(/\/$/, '') + '/api';
-}
-const API_URL = base_url;
+const normalizeApiUrl = (baseUrl) => {
+    const trimmed = baseUrl.replace(/\/$/, '');
+    return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+};
+
+const API_URL = import.meta.env.PROD
+    ? '/api'
+    : normalizeApiUrl(import.meta.env.VITE_API_URL || 'http://localhost:5000');
 
 const api = axios.create({
     baseURL: API_URL
@@ -89,6 +92,9 @@ export const acceptInviteReq = (data) => api.post('/accept-invite', data).then(r
 export const getMediaUrl = (path) => {
     if(!path) return null;
     if(path.startsWith('http')) return path;
-    const base = API_URL.replace('/api', '');
-    return `${base}${path}`;
+    if (import.meta.env.PROD) return path.startsWith('/') ? path : `/${path}`;
+    const base = API_URL.replace(/\/api\/?$/, '');
+    return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 };
+
+export default api;

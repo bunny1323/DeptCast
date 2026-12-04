@@ -9,7 +9,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
-import { generateBlueprint, createProject } from '../../services/api';
+import { generateBlueprint, createProject, getMediaUrl } from '../../services/api';
 import { DimensionSelector } from './DimensionSelector';
 
 export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
@@ -454,7 +454,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                                         <h3 className="text-2xl font-heading font-bold mb-4 text-slate-900">Review Visual Draft</h3>
                                                         <div className="relative w-full aspect-video bg-slate-100 rounded-xl overflow-hidden shadow-lg mb-6 border border-slate-200">
                                                             <img 
-                                                                src={draftImageUrl.startsWith('http') ? draftImageUrl : `http://localhost:5000${draftImageUrl}`} 
+                                                                src={getMediaUrl(draftImageUrl)}
                                                                 alt="Reference" 
                                                                 className="w-full h-full object-cover" 
                                                             />

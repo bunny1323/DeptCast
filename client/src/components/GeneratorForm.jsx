@@ -1,7 +1,7 @@
 import React from 'react';
 import { useStore } from '../store/useStore';
 import { Wand2, Settings2, Image as ImageIcon, Clock, Hash, ChevronDown, Sparkles } from 'lucide-react';
-import axios from 'axios';
+import api from '../services/api';
 
 const STYLES = [
   { id: 'none', label: 'No Style' },
@@ -36,7 +36,7 @@ export function GeneratorForm() {
     setCurrentVideo(null); // Clear previous
 
     try {
-      const response = await axios.post(`${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/generate-video`, {
+      const response = await api.post('/generate-video', {
         prompt,
         style,
         resolution,
