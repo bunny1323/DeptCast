@@ -4,6 +4,7 @@ if (process.env.NODE_ENV !== 'production') {
 }
 import express from "express";
 import cors from "cors";
+import fs from "fs";
 import apiRoutes from "./routes/api.js";
 
 
@@ -41,11 +42,6 @@ app.use(express.json());
 // Serve generated videos statically
 app.use('/outputs', express.static(path.join(__dirname, 'public/outputs')));
 
-// Root health check route (useful for Render deployment checks)
-app.get("/", (req, res) => {
-  res.status(200).send("Video-AI Backend is running smoothly!");
-});
-
 app.use("/api", apiRoutes);
 
 // Express 5-compatible API 404: never fall through to the React SPA.
@@ -54,11 +50,16 @@ app.use('/api', (req, res) => {
 });
 
 const clientDist = path.resolve(__dirname, '../client/dist');
+const clientIndex = path.join(clientDist, 'index.html');
+if (!fs.existsSync(clientDist) || !fs.existsSync(clientIndex)) {
+  throw new Error(`React production build not found at ${clientIndex}. Run the client build before starting the server.`);
+}
+
 app.use(express.static(clientDist));
 
 // SPA fallback for browser navigation only. This regex excludes backend routes.
 app.get(/^\/(?!api(?:\/|$)|outputs(?:\/|$)).*/, (req, res) => {
-  res.sendFile(path.join(clientDist, 'index.html'));
+  res.sendFile(clientIndex);
 });
 
 app.listen(PORT, "0.0.0.0", () => {
