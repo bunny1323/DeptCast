@@ -19,19 +19,20 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const normalizeOrigin = (origin) => origin.trim().replace(/\/+$/, '');
+
 const allowedOrigins = [
   'http://localhost:5173',
-  'https://deptcast-fd.onrender.com',
-  ...(process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : [])
-];
+  'https://deptcast-fullstack.onrender.com',
+  ...(process.env.ALLOWED_ORIGINS || '').split(',')
+].map(normalizeOrigin).filter(Boolean);
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Highly secure origin validation
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error('Cross-Origin Request Blocked by Security Policy'));
+      callback(null, false);
     }
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
