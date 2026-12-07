@@ -44,7 +44,7 @@ export const MyBlueprints = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
                 <div className="w-12 h-12 border-4 border-brand/20 border-t-brand rounded-full animate-spin" />
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Loading Blueprints...</p>
+                <p className="text-content-secondary font-bold uppercase tracking-widest text-[10px]">Loading Blueprints...</p>
             </div>
         );
     }
@@ -60,7 +60,7 @@ export const MyBlueprints = () => {
                 <div>
                     <div className="flex items-center gap-2 mb-1">
                         <Folder className="h-5 w-5 text-brand" />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Library</span>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-content-secondary">Library</span>
                     </div>
                     <h1 className="text-4xl font-heading font-bold text-slate-900 tracking-tight">My Blueprints</h1>
                     <p className="text-slate-500 font-medium mt-2">Manage and review your generated strategic templates and videos.</p>
@@ -114,7 +114,7 @@ export const MyBlueprints = () => {
                                 
                                 {project.status === 'generating' && (
                                     <div className="absolute top-3 right-3">
-                                        <span className="px-2.5 py-1 rounded-md bg-amber-500/90 text-white text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 shadow-sm">
+                                        <span className="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-[9px] font-bold uppercase tracking-widest flex items-center gap-1 shadow-sm">
                                             <Loader2 size={10} className="animate-spin" /> Processing
                                         </span>
                                     </div>

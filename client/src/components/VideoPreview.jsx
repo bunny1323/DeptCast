@@ -9,8 +9,8 @@ export function VideoPreview() {
     return (
       <div className="glass-panel p-8 w-full max-w-2xl mx-auto mt-8 flex flex-col items-center justify-center text-center border-red-500/30">
         <AlertCircle className="w-12 h-12 text-red-400 mb-4" />
-        <h3 className="text-xl font-medium text-white mb-2">Generation Failed</h3>
-        <p className="text-gray-400">{error}</p>
+        <h3 className="text-xl font-medium text-content-heading mb-2">Generation Failed</h3>
+        <p className="text-content-secondary">{error}</p>
       </div>
     );
   }
@@ -25,8 +25,8 @@ export function VideoPreview() {
             <Play className="w-6 h-6 text-brand animate-pulse ml-1" />
           </div>
         </div>
-        <h3 className="text-xl font-heading font-medium text-white mb-2">Crafting Your Vision...</h3>
-        <p className="text-gray-400 text-sm animate-pulse">This might take a few moments.</p>
+        <h3 className="text-xl font-heading font-medium text-content-heading mb-2">Crafting Your Vision...</h3>
+        <p className="text-content-secondary text-sm animate-pulse">This might take a few moments.</p>
       </div>
     );
   }
@@ -61,17 +61,17 @@ export function VideoPreview() {
 
       <div className="p-6">
         <div className="mb-6">
-          <p className="text-sm text-gray-400 mb-2">Prompt used</p>
-          <div className="bg-black/30 p-3 rounded-lg border border-white/5 text-gray-200 text-sm italic">
+          <p className="text-sm text-content-secondary mb-2">Prompt used</p>
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-content-body text-sm italic">
             "{currentVideo.prompt}"
           </div>
           
           <div className="flex flex-wrap gap-2 mt-3">
              {currentVideo.settings.style !== 'none' && (
-                 <span className="text-xs px-2 py-1 bg-white/5 rounded text-gray-400">Style: {currentVideo.settings.style}</span>
+                 <span className="text-xs px-2 py-1 bg-slate-100 rounded text-content-secondary">Style: {currentVideo.settings.style}</span>
              )}
-             <span className="text-xs px-2 py-1 bg-white/5 rounded text-gray-400">{currentVideo.settings.resolution}</span>
-             <span className="text-xs px-2 py-1 bg-white/5 rounded text-gray-400">{currentVideo.settings.duration}s</span>
+             <span className="text-xs px-2 py-1 bg-slate-100 rounded text-content-secondary">{currentVideo.settings.resolution}</span>
+             <span className="text-xs px-2 py-1 bg-slate-100 rounded text-content-secondary">{currentVideo.settings.duration}s</span>
           </div>
         </div>
 

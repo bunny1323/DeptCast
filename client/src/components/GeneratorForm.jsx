@@ -73,13 +73,13 @@ export function GeneratorForm() {
         <div className="p-2 bg-brand/20 rounded-lg">
           <Wand2 className="w-6 h-6 text-brand" />
         </div>
-        <h2 className="text-2xl font-heading font-semibold text-white">Create Video</h2>
+        <h2 className="text-2xl font-heading font-semibold text-content-heading">Create Video</h2>
       </div>
 
       <form onSubmit={handleGenerate} className="space-y-6">
         {/* Prompt Input */}
         <div>
-          <label className="block text-sm font-medium text-gray-400 mb-2">Prompt</label>
+          <label className="block text-sm font-medium text-content-body mb-2">Prompt</label>
           <textarea
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
@@ -93,7 +93,7 @@ export function GeneratorForm() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* Style Selector */}
           <div>
-            <label className="flex items-center space-x-2 text-sm font-medium text-gray-400 mb-2">
+            <label className="flex items-center space-x-2 text-sm font-medium text-content-body mb-2">
               <ImageIcon className="w-4 h-4" />
               <span>Art Style</span>
             </label>
@@ -108,17 +108,17 @@ export function GeneratorForm() {
                   <option key={s.id} value={s.id} className="bg-darker">{s.label}</option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600 pointer-events-none" />
             </div>
           </div>
 
           {/* Resolution Selector */}
           <div>
-            <label className="flex items-center space-x-2 text-sm font-medium text-gray-400 mb-2">
+            <label className="flex items-center space-x-2 text-sm font-medium text-content-body mb-2">
               <Settings2 className="w-4 h-4" />
               <span>Resolution</span>
             </label>
-            <div className="relative flex bg-black/40 border border-white/10 rounded-xl p-1">
+            <div className="relative flex bg-slate-100 border border-slate-200 rounded-xl p-1">
               {RESOLUTIONS.map(res => (
                 <button
                   key={res}
@@ -126,7 +126,7 @@ export function GeneratorForm() {
                   onClick={() => setResolution(res)}
                   disabled={isGenerating}
                   className={`flex-1 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-                    resolution === res ? 'bg-white/20 text-white shadow-sm' : 'text-gray-400 hover:text-white'
+                    resolution === res ? 'bg-brand text-white shadow-sm' : 'text-content-body hover:bg-white/70 hover:text-content-primary'
                   }`}
                 >
                   {res}
@@ -137,11 +137,11 @@ export function GeneratorForm() {
 
           {/* Duration Selector */}
           <div>
-            <label className="flex items-center space-x-2 text-sm font-medium text-gray-400 mb-2">
+            <label className="flex items-center space-x-2 text-sm font-medium text-content-body mb-2">
               <Clock className="w-4 h-4" />
               <span>Duration (s)</span>
             </label>
-            <div className="relative flex bg-black/40 border border-white/10 rounded-xl p-1">
+            <div className="relative flex bg-slate-100 border border-slate-200 rounded-xl p-1">
               {DURATIONS.map(d => (
                 <button
                   key={d}
@@ -149,7 +149,7 @@ export function GeneratorForm() {
                   onClick={() => setDuration(d)}
                   disabled={isGenerating}
                   className={`flex-1 py-1.5 text-sm font-medium rounded-lg transition-colors ${
-                    duration === d ? 'bg-white/20 text-white shadow-sm' : 'text-gray-400 hover:text-white'
+                    duration === d ? 'bg-brand text-white shadow-sm' : 'text-content-body hover:bg-white/70 hover:text-content-primary'
                   }`}
                 >
                   {d}s
@@ -160,7 +160,7 @@ export function GeneratorForm() {
 
           {/* Seed Input */}
           <div>
-            <label className="flex items-center space-x-2 text-sm font-medium text-gray-400 mb-2">
+            <label className="flex items-center space-x-2 text-sm font-medium text-content-body mb-2">
               <Hash className="w-4 h-4" />
               <span>Seed (Optional)</span>
             </label>

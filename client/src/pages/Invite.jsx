@@ -82,7 +82,7 @@ export const Invite = () => {
                                     value={name} 
                                     onChange={e => setName(e.target.value)} 
                                     required
-                                    className="bg-black/50"
+                                    className="bg-black/50 border-white/10 text-white placeholder:text-gray-400"
                                 />
                             </div>
                             <div className="space-y-1">
@@ -93,7 +93,7 @@ export const Invite = () => {
                                     value={password} 
                                     onChange={e => setPassword(e.target.value)} 
                                     required
-                                    className="bg-black/50"
+                                    className="bg-black/50 border-white/10 text-white placeholder:text-gray-400"
                                 />
                             </div>
                         </>

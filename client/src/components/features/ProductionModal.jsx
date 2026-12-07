@@ -204,7 +204,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                             </div>
 
                             <div className="flex-1 bg-slate-50 flex flex-col overflow-hidden">
-                                <div className="px-5 py-3 tracking-widest text-[10px] font-bold text-slate-400 uppercase border-b border-slate-100 bg-white">
+                                <div className="px-5 py-3 tracking-widest text-[10px] font-bold text-content-secondary uppercase border-b border-slate-100 bg-white">
                                     Select Blueprint
                                 </div>
                                 <div className="flex-1 overflow-y-auto stealth-scrollbar p-3 space-y-1">
@@ -245,7 +245,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                      </div>
                                      <h1 className="text-2xl font-heading font-black text-slate-900 tracking-tight">Produce Your Corporate Video</h1>
                                 </div>
-                                <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-all">
+                                <button onClick={onClose} className="p-2 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all">
                                     <X size={20} />
                                 </button>
                             </div>
@@ -263,11 +263,11 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                              <div className={cn(
                                                  "w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all",
                                                  step === item.s ? "bg-brand text-white shadow-md shadow-brand/20" : 
-                                                 step > item.s ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-400"
+                                                 step > item.s ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"
                                              )}>
                                                  {step > item.s ? <CheckCircle2 size={14} /> : item.s}
                                              </div>
-                                             <span className={cn("text-[10px] font-bold uppercase tracking-widest", step === item.s ? "text-slate-900" : "text-slate-400")}>{item.label}</span>
+                                             <span className={cn("text-[10px] font-bold uppercase tracking-widest", step === item.s ? "text-slate-900" : "text-content-secondary")}>{item.label}</span>
                                          </div>
                                          {idx < 3 && <div className={cn("flex-1 h-px", step > idx + 1 ? "bg-slate-900" : "bg-slate-100")} />}
                                      </React.Fragment>
@@ -365,7 +365,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                                             >
                                                                 {config.style === style.id && <div className="absolute top-0 right-0 w-24 h-24 bg-brand/5 rounded-bl-[100px] -mr-4 -mt-4" />}
                                                                 <div className="flex items-center gap-3 relative z-10">
-                                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", config.style === style.id ? "bg-brand/10 text-brand" : "bg-white text-slate-400 border border-slate-200")}>
+                                                                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", config.style === style.id ? "bg-brand/10 text-brand" : "bg-white text-slate-600 border border-slate-200")}>
                                                                         {style.id === 'Infographics' ? <Layout size={20} /> : <UserCheck size={20} />}
                                                                     </div>
                                                                     <div>
@@ -426,7 +426,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                                                     {aiResult}
                                                                 </ReactMarkdown>
                                                             ) : (
-                                                                <div className="h-full flex items-center justify-center text-slate-400 italic">
+                                                                <div className="h-full flex items-center justify-center text-content-secondary italic">
                                                                     Waiting for AI synthesis...
                                                                 </div>
                                                             )}
@@ -473,7 +473,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                             {/* Footer Actions */}
                             {config.template && (
                                 <div className="px-10 py-5 border-t border-slate-100 flex items-center justify-between bg-white z-10">
-                                    <div className="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                    <div className="text-[11px] font-bold text-content-secondary uppercase tracking-widest flex items-center gap-2">
                                         <span className="w-2 h-2 rounded-full bg-emerald-500"></span> DeptCast Engine Ready
                                     </div>
                                     <div className="flex items-center gap-4">

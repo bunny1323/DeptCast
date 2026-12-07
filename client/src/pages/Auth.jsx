@@ -252,9 +252,9 @@ export const Auth = () => {
                                 </form>
 
                                 <div className="mt-10 flex flex-col items-center gap-4">
-                                    <div className="w-full flex items-center gap-4 text-slate-200">
+                                    <div className="w-full flex items-center gap-4 text-slate-600">
                                         <div className="flex-1 h-px bg-slate-100" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-300">Account Actions</span>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-content-secondary">Account Actions</span>
                                         <div className="flex-1 h-px bg-slate-100" />
                                     </div>
 
@@ -276,9 +276,9 @@ export const Auth = () => {
                 </AnimatePresence>
 
                 {/* Footer Notes */}
-                <div className="mt-12 text-[10px] text-slate-300 font-bold uppercase tracking-widest flex items-center gap-6">
-                    <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-slate-200" /> Secure Encryption</span>
-                    <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-slate-200" /> SOC2 Compliant</span>
+                <div className="mt-12 text-[10px] text-content-secondary font-bold uppercase tracking-widest flex items-center gap-6">
+                    <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-slate-600" /> Secure Encryption</span>
+                    <span className="flex items-center gap-1.5"><CheckCircle2 className="h-3 w-3 text-slate-600" /> SOC2 Compliant</span>
                 </div>
             </div>
         </div>

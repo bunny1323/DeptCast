@@ -70,14 +70,14 @@ export const CreateScheduleModal = ({ isOpen, onClose, onSuccess }) => {
                                 </div>
                                 <div>
                                     <h2 className="text-2xl font-heading font-black text-white leading-none">Create Schedule</h2>
-                                    <p className="text-xs text-gray-500 font-bold uppercase tracking-widest mt-1">Plan your next production</p>
+                                    <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Plan your next production</p>
                                 </div>
                             </div>
                             <button 
                                 onClick={onClose}
                                 className="p-2 hover:bg-white/5 rounded-full transition-colors"
                             >
-                                <X className="text-gray-500" size={24} />
+                                <X className="text-gray-400" size={24} />
                             </button>
                         </div>
 
@@ -91,7 +91,7 @@ export const CreateScheduleModal = ({ isOpen, onClose, onSuccess }) => {
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">Communication Title</label>
+                                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Communication Title</label>
                                     <div className="relative group">
                                         <Type className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-brand transition-colors" size={18} />
                                         <input 
@@ -99,14 +99,14 @@ export const CreateScheduleModal = ({ isOpen, onClose, onSuccess }) => {
                                             value={title}
                                             onChange={(e) => setTitle(e.target.value)}
                                             placeholder="e.g. Quarterly CEO Update"
-                                            className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-brand/50 transition-all font-bold"
+                                            className="w-full bg-white/5 border border-white/10 rounded-2xl pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:outline-none focus:border-brand/50 transition-all font-bold"
                                         />
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">Date</label>
+                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Date</label>
                                         <div className="relative group">
                                             <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-brand transition-colors" size={18} />
                                             <input 
@@ -118,7 +118,7 @@ export const CreateScheduleModal = ({ isOpen, onClose, onSuccess }) => {
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1">Time</label>
+                                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Time</label>
                                         <div className="relative group">
                                             <Clock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-brand transition-colors" size={18} />
                                             <input 

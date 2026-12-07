@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
 import { useStore } from '../../store/useStore';
 import { getOrgMembers, inviteUser, removeMember, updateMemberRole } from '../../services/api';
 import { Button } from '../../components/ui/Button';
@@ -7,6 +8,7 @@ import { cn } from '../../lib/utils';
 import { motion } from 'framer-motion';
 
 export const Team = () => {
+    const [, setLocation] = useLocation();
     const { activeOrg, user } = useStore();
     const [members, setMembers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -57,7 +59,7 @@ export const Team = () => {
         try {
             await removeMember(activeOrg._id, memberId);
             setMembers(members.filter(m => m._id !== memberId));
-        } catch (err) {
+        } catch {
             alert("Failed to remove user");
         }
     };
@@ -66,7 +68,7 @@ export const Team = () => {
         try {
             await updateMemberRole(activeOrg._id, memberId, newRole);
             setMembers(members.map(m => m._id === memberId ? { ...m, role: newRole } : m));
-        } catch (err) {
+        } catch {
             alert("Failed to update role");
         }
     };
@@ -74,7 +76,7 @@ export const Team = () => {
     if (loading) return (
         <div className="flex flex-col items-center justify-center p-20 space-y-4">
             <Loader2 className="animate-spin text-brand" size={40} />
-            <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Loading User Directory...</p>
+            <p className="text-content-secondary font-bold uppercase tracking-widest text-xs">Loading User Directory...</p>
         </div>
     );
     
@@ -83,7 +85,7 @@ export const Team = () => {
             <Users className="text-slate-200" size={60} />
             <div>
                 <h3 className="text-slate-900 font-bold">No Workspace Selected</h3>
-                <p className="text-slate-500 text-sm max-w-xs mx-auto">Please select a workspace from the dashboard to manage team members.</p>
+                <p className="text-content-secondary text-sm max-w-xs mx-auto">Please select a workspace from the dashboard to manage team members.</p>
             </div>
             <Button onClick={() => setLocation('/')} className="rounded-xl px-8 mt-4">Go to Dashboard</Button>
         </div>
@@ -131,13 +133,13 @@ export const Team = () => {
                                     value={inviteEmail} 
                                     onChange={(e) => setInviteEmail(e.target.value)}
                                     required
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-content-body placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all"
                                 />
                             </div>
                             <select 
                                 value={inviteRole}
                                 onChange={(e) => setInviteRole(e.target.value)}
-                                className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all cursor-pointer outline-none appearance-none"
+                                className="w-full sm:w-auto bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-content-body focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all cursor-pointer outline-none appearance-none"
                             >
                                 <option value="admin">Admin</option>
                                 <option value="member">Member</option>
@@ -161,7 +163,7 @@ export const Team = () => {
                     <div className="bg-white border border-slate-200 rounded-[2rem] overflow-hidden shadow-sm">
                         <div className="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
                             <h3 className="font-bold text-sm text-slate-900">Active Directory</h3>
-                            <span className="px-3 py-1 bg-white border border-slate-200 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-widest shadow-sm">
+                            <span className="px-3 py-1 bg-white border border-slate-200 rounded-full text-[10px] font-bold text-content-secondary uppercase tracking-widest shadow-sm">
                                 {members.length} Total Users
                             </span>
                         </div>
@@ -170,9 +172,9 @@ export const Team = () => {
                             <table className="w-full text-left text-sm">
                                 <thead className="bg-slate-50 border-b border-slate-100">
                                     <tr>
-                                        <th className="px-6 py-4 font-bold text-slate-400 uppercase tracking-widest text-[10px]">User Profile</th>
-                                        <th className="px-6 py-4 font-bold text-slate-400 uppercase tracking-widest text-[10px]">Access Role</th>
-                                        <th className="px-6 py-4 font-bold text-slate-400 uppercase tracking-widest text-[10px] text-right">Administrative Actions</th>
+                                        <th className="px-6 py-4 font-bold text-content-heading uppercase tracking-widest text-[10px]">User Profile</th>
+                                        <th className="px-6 py-4 font-bold text-content-heading uppercase tracking-widest text-[10px]">Access Role</th>
+                                        <th className="px-6 py-4 font-bold text-content-heading uppercase tracking-widest text-[10px] text-right">Administrative Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -184,22 +186,22 @@ export const Team = () => {
                                                         {member.userId?.name?.substring(0,2).toUpperCase()}
                                                     </div>
                                                     <div>
-                                                        <div className="font-bold text-slate-900 flex items-center gap-2">
+                                                        <div className="font-bold text-content-primary flex items-center gap-2">
                                                             {member.userId?.name}
                                                             {user?._id === member.userId?._id && (
-                                                                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-md text-slate-500 font-bold uppercase tracking-widest border border-slate-200">You</span>
+                                                                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded-md text-content-secondary font-bold uppercase tracking-widest border border-slate-200">You</span>
                                                             )}
                                                         </div>
-                                                        <div className="text-xs text-slate-500 font-medium">{member.userId?.email}</div>
+                                                        <div className="text-xs text-content-secondary font-medium">{member.userId?.email}</div>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5">
                                                 <div className="flex items-center gap-2">
-                                                    <div className={cn("p-1.5 rounded-lg", member.role === 'admin' ? "bg-purple-50 text-purple-600" : "bg-slate-100 text-slate-500")}>
+                                                    <div className={cn("p-1.5 rounded-lg", member.role === 'admin' ? "bg-purple-50 text-purple-600" : "bg-slate-100 text-content-secondary")}>
                                                         {member.role === 'admin' ? <Shield size={14} /> : <UserIcon size={14}/>}
                                                     </div>
-                                                    <span className="capitalize font-bold text-slate-700 text-xs">{member.role}</span>
+                                                    <span className="capitalize font-bold text-content-body text-xs">{member.role}</span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5 text-right">
@@ -209,7 +211,7 @@ export const Team = () => {
                                                             <select 
                                                                 value={member.role}
                                                                 onChange={(e) => handleRoleChange(member._id, e.target.value)}
-                                                                className="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand cursor-pointer appearance-none pr-8 transition-colors hover:bg-slate-100"
+                                                                className="bg-slate-50 border border-slate-200 text-content-body text-xs font-bold rounded-lg px-3 py-2 outline-none focus:border-brand focus:ring-1 focus:ring-brand cursor-pointer appearance-none pr-8 transition-colors hover:bg-slate-100"
                                                             >
                                                                 <option value="admin">Admin</option>
                                                                 <option value="member">Member</option>
@@ -218,7 +220,7 @@ export const Team = () => {
                                                         </div>
                                                         <button 
                                                             onClick={() => handleRemove(member._id)}
-                                                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
+                                                            className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-100"
                                                             title="Remove User"
                                                         >
                                                             <Trash2 size={16} />

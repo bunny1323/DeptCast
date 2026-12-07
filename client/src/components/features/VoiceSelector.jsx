@@ -40,7 +40,7 @@ export const VoiceSelector = ({ selectedId, onSelect }) => {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Voice Profile</h3>
-        <span className="text-sm text-gray-500">{VOICES.find(v => v.id === selectedId)?.label || 'None'} Selected</span>
+        <span className="text-sm text-content-secondary">{VOICES.find(v => v.id === selectedId)?.label || 'None'} Selected</span>
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -55,20 +55,20 @@ export const VoiceSelector = ({ selectedId, onSelect }) => {
               className={cn(
                 "cursor-pointer rounded-2xl border p-4 transition-all duration-300 relative group flex flex-col justify-between h-32",
                 isSelected 
-                  ? "border-brand bg-brand/10 shadow-[0_0_20px_var(--color-brand-glow)]" 
-                  : "border-white/10 bg-black/40 hover:border-white/30 hover:bg-white/5"
+                  ? "border-brand bg-brand/5 shadow-[0_0_20px_var(--color-brand-glow)]"
+                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
               )}
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <h4 className={cn("font-medium", isSelected ? "text-white" : "text-gray-300")}>{voice.label}</h4>
-                  <p className="text-xs text-gray-500 mt-1">{voice.description}</p>
+                  <h4 className={cn("font-medium", isSelected ? "text-content-primary" : "text-content-body")}>{voice.label}</h4>
+                  <p className="text-xs text-content-secondary mt-1">{voice.description}</p>
                 </div>
                 <button 
                   onClick={(e) => handlePlaySample(e, voice)}
                   className={cn(
                     "p-2 rounded-full transition-colors",
-                    isPlaying ? "bg-brand text-white" : "bg-white/10 text-gray-400 hover:bg-white/20 hover:text-white"
+                    isPlaying ? "bg-brand text-white" : "bg-slate-100 text-content-body hover:bg-slate-200 hover:text-content-primary"
                   )}
                 >
                   {isPlaying ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}

@@ -7,6 +7,12 @@
   --color-darker: #f8fafc;
   --color-dark-glass: rgba(255, 255, 255, 0.9);
   --color-light-glass: rgba(255, 255, 255, 0.5);
+  --color-content-primary: #111827;
+  --color-content-heading: #1f2937;
+  --color-content-body: #374151;
+  --color-content-secondary: #4b5563;
+  --color-content-muted: #6b7280;
+  --color-content-disabled: #9ca3af;
   
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-heading: 'Outfit', system-ui, sans-serif;
@@ -14,11 +20,17 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-700 font-sans antialiased m-0 overflow-x-hidden;
+    @apply bg-slate-50 text-content-body font-sans antialiased m-0 overflow-x-hidden;
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading text-slate-900 font-bold tracking-tight;
+    @apply font-heading text-content-heading font-bold tracking-tight;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-content-muted);
+    opacity: 1;
   }
 }
 
@@ -28,11 +40,11 @@
   }
   
   .glass-input {
-    @apply w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all duration-300;
+    @apply w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-content-body placeholder:text-content-muted focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition-all duration-300;
   }
   
   .btn-primary {
-    @apply relative overflow-hidden bg-brand hover:bg-brand/90 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply relative overflow-hidden bg-brand hover:bg-brand/90 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md active:scale-[0.98] disabled:bg-slate-100 disabled:text-slate-700 disabled:border-slate-200 disabled:shadow-none disabled:cursor-not-allowed;
   }
 
   .btn-secondary {
@@ -41,11 +53,11 @@
 }
 
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-content-primary to-content-secondary;
 }
 
 .text-gradient-brand {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-brand to-purple-400;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-brand to-purple-700;
 }
 
 .bg-gradient-purple {

@@ -40,10 +40,10 @@ export const Navbar = () => {
             <div className="absolute top-14 right-0 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-3 flex flex-col z-50 animate-in fade-in slide-in-from-top-2">
               <div className="px-5 py-3 border-b border-slate-100 mb-2">
                 <p className="text-sm font-black text-slate-900 truncate">{user?.name}</p>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">{user?.email}</p>
+                <p className="text-[10px] text-content-secondary font-bold uppercase tracking-widest truncate">{user?.email}</p>
               </div>
               <Link href="/settings/company" className="px-5 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-indigo-600 font-bold flex items-center gap-3 transition-colors" onClick={() => setMenuOpen(false)}>
-                  <Settings size={18} className="text-slate-400 group-hover:text-indigo-600" /> Workspace Settings
+                  <Settings size={18} className="text-slate-600 group-hover:text-indigo-600" /> Workspace Settings
               </Link>
               <button 
                 onClick={handleLogout}

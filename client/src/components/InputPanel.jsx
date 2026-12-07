@@ -23,12 +23,12 @@ export const InputPanel = ({ onProjectCreated, onCancel }) => {
 
     return (
         <div className="w-full max-w-2xl mx-auto">
-            <button onClick={onCancel} className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors">
+            <button onClick={onCancel} className="flex items-center gap-2 text-content-secondary hover:text-content-primary mb-6 transition-colors">
                 <ArrowLeft size={20} /> Back to Dashboard
             </button>
             
             <h2 className="text-3xl font-bold mb-2">What do you want to create?</h2>
-            <p className="text-gray-400 mb-8">Describe your video. Our AI will determine the best domain, style, and structure.</p>
+            <p className="text-content-secondary mb-8">Describe your video. Our AI will determine the best domain, style, and structure.</p>
             
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
@@ -36,7 +36,7 @@ export const InputPanel = ({ onProjectCreated, onCancel }) => {
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
                         placeholder="e.g. A fast-paced marketing promo for our new cloud infrastructure monitoring tool..."
-                        className="w-full h-40 bg-gray-800/80 border border-gray-700 rounded-xl p-4 text-white focus:ring-2 focus:ring-brand focus:border-transparent outline-none resize-none transition-all"
+                        className="w-full h-40 bg-white border border-slate-200 rounded-xl p-4 text-content-body placeholder:text-content-muted focus:ring-2 focus:ring-brand focus:border-transparent outline-none resize-none transition-all"
                     />
                 </div>
                 

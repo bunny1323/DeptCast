@@ -64,9 +64,9 @@ function App() {
               
               {/* Fallback 404 */}
               <Route>
-                <div className="flex flex-col items-center justify-center h-[50vh] text-center text-white">
+                <div className="flex flex-col items-center justify-center h-[50vh] text-center text-content-primary">
                   <h1 className="text-4xl font-heading font-bold mb-4">404 - Not Found</h1>
-                  <p className="text-gray-400">The page you are looking for doesn't exist.</p>
+                  <p className="text-content-secondary">The page you are looking for doesn't exist.</p>
                 </div>
               </Route>
             </Switch>

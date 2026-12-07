@@ -103,10 +103,10 @@ export const VideoDetail = () => {
                     <div className="flex items-center gap-3">
                         <span className={cn(
                             "text-xs px-2.5 py-1 rounded-md font-medium uppercase tracking-wider",
-                            isGenerating ? "bg-purple-500/10 text-purple-400 border border-purple-500/20" : 
-                            isFailed ? "bg-red-500/10 text-red-400 border border-red-500/20" : 
-                            isDraft ? "bg-orange-500/10 text-orange-400 border border-orange-500/20" :
-                            "bg-green-500/10 text-green-400 border border-green-500/20"
+                            isGenerating ? "bg-purple-50 text-purple-700 border border-purple-200" :
+                            isFailed ? "bg-red-50 text-red-700 border border-red-200" :
+                            isDraft ? "bg-orange-50 text-orange-700 border border-orange-200" :
+                            "bg-green-50 text-green-700 border border-green-200"
                         )}>
                             {project.status}
                         </span>
@@ -171,7 +171,7 @@ export const VideoDetail = () => {
                                 <VideoIcon className="h-10 w-10 text-red-500 block" />
                             </div>
                             <h3 className="text-xl font-bold text-red-600 mb-2">Generation Failed</h3>
-                            <p className="text-red-400 max-w-sm">The AI video rendering cluster encountered an error. Please adjust your prompt or try generating again later.</p>
+                            <p className="text-red-700 max-w-sm">The AI video rendering cluster encountered an error. Please adjust your prompt or try generating again later.</p>
                         </Card>
                     ) : null}
 

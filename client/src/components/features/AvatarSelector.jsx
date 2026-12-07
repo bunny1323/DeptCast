@@ -14,7 +14,7 @@ export const AvatarSelector = ({ selectedId, onSelect }) => {
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h3 className="text-lg font-medium">Visual Avatar</h3>
-        <span className="text-sm text-gray-500">{AVATARS.find(a => a.id === selectedId)?.name || 'None'} Selected</span>
+        <span className="text-sm text-content-secondary">{AVATARS.find(a => a.id === selectedId)?.name || 'None'} Selected</span>
       </div>
       
       {/* Horizontal scrolling list for premium feel */}
@@ -28,8 +28,8 @@ export const AvatarSelector = ({ selectedId, onSelect }) => {
               className={cn(
                 "snap-start shrink-0 cursor-pointer w-40 rounded-2xl border transition-all duration-300 relative overflow-hidden group",
                 isSelected 
-                  ? "border-brand bg-brand/10 shadow-[0_0_20px_var(--color-brand-glow)]" 
-                  : "border-white/10 bg-black/40 hover:border-white/30 hover:bg-white/5"
+                  ? "border-brand bg-brand/5 shadow-[0_0_20px_var(--color-brand-glow)]"
+                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
               )}
             >
               <div className="p-4 flex flex-col items-center">
@@ -44,10 +44,10 @@ export const AvatarSelector = ({ selectedId, onSelect }) => {
               </div>
               <div className={cn(
                 "p-3 text-center transition-colors",
-                isSelected ? "bg-brand/20 border-t border-brand/30" : "bg-black/50 border-t border-white/5"
+                isSelected ? "bg-blue-50 border-t border-brand/20" : "bg-slate-50 border-t border-slate-100"
               )}>
-                <p className={cn("font-medium", isSelected ? "text-white" : "text-gray-300")}>{avatar.name}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{avatar.role}</p>
+                <p className={cn("font-medium", isSelected ? "text-content-primary" : "text-content-body")}>{avatar.name}</p>
+                <p className="text-xs text-content-secondary mt-0.5">{avatar.role}</p>
               </div>
             </div>
           );

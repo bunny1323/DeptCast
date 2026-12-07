@@ -59,7 +59,7 @@ export const Home = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
                 <div className="w-12 h-12 border-4 border-brand/20 border-t-brand rounded-full animate-spin" />
-                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Loading Workspace...</p>
+                <p className="text-content-secondary font-bold uppercase tracking-widest text-[10px]">Loading Workspace...</p>
             </div>
         );
     }
@@ -106,7 +106,7 @@ export const Home = () => {
                             <Sparkles className="text-white" size={20} />
                             <div>
                                 <h3 className="text-white font-bold text-sm">AI Communication Insights</h3>
-                                <p className="text-white/70 text-[11px] font-medium">Powered by DeptCast AI Advisor</p>
+                                <p className="text-white text-[11px] font-medium">Powered by DeptCast AI Advisor</p>
                             </div>
                         </div>
                         <div className="px-3 py-1 bg-white/20 rounded-full border border-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-widest flex items-center gap-2">
@@ -117,7 +117,7 @@ export const Home = () => {
                     
                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <div className="lg:col-span-1 space-y-4">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">AI Communication Advisor</p>
+                            <p className="text-content-secondary text-[10px] font-bold uppercase tracking-widest">AI Communication Advisor</p>
                             <div className="space-y-3">
                                 {[
                                     { text: "HR messages perform 35% better as videos than plain emails." },
@@ -132,7 +132,7 @@ export const Home = () => {
                             </div>
                             
                             <div className="pt-4 border-t border-slate-100 mt-4">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Company Avatar</p>
+                                <p className="text-content-secondary text-[10px] font-bold uppercase tracking-widest mb-3">Company Avatar</p>
                                 <div className="flex flex-col sm:flex-row items-center gap-4 bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                                     <div className="p-2 bg-emerald-100 rounded-lg shrink-0">
                                         <Users className="text-emerald-600" size={20} />
@@ -141,7 +141,7 @@ export const Home = () => {
                                         Create an <span className="font-bold text-emerald-700">AI avatar</span> for your company to deliver messages and announcements with a consistent on-brand presence.
                                     </p>
                                 </div>
-                                <Button className="w-full sm:w-auto mt-4 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl shadow-sm">
+                                <Button className="w-full sm:w-auto mt-4 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl shadow-sm">
                                     <Users className="mr-2" size={16} /> Create Avatar
                                 </Button>
                             </div>
@@ -150,7 +150,7 @@ export const Home = () => {
                         <div className="lg:col-span-2 flex flex-col gap-4">
                             <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 w-full flex flex-col justify-between h-auto lg:h-[160px]">
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Suggestion</p>
+                                    <p className="text-content-secondary text-[10px] font-bold uppercase tracking-widest mb-2">Suggestion</p>
                                     <p className="text-sm text-slate-700 font-medium">
                                         <Sparkles className="inline text-purple-500 mb-1 mr-1" size={14} /> 
                                         Convert your latest <span className="font-bold text-purple-600">HR email</span> into a short video for better engagement with your employees.
@@ -166,14 +166,14 @@ export const Home = () => {
                             
                             <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 w-full flex flex-col justify-between h-auto lg:h-[160px]">
                                 <div>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Presentations → Video</p>
+                                    <p className="text-content-secondary text-[10px] font-bold uppercase tracking-widest mb-2">Presentations → Video</p>
                                     <p className="text-sm text-slate-700 font-medium">
                                         <FileText className="inline text-orange-500 mb-1 mr-1" size={14} /> 
                                         Convert your <span className="font-bold text-orange-600">presentations (PDF / PPT / Slides)</span> into a short video for better engagement with your employees.
                                     </p>
                                 </div>
                                 <Button 
-                                    className="w-full mt-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl py-3 text-sm shadow-md transition-all active:scale-[0.98] btn-primary" 
+                                    className="w-full mt-4 bg-orange-700 hover:bg-orange-800 text-white rounded-xl py-3 text-sm shadow-md transition-all active:scale-[0.98] btn-primary"
                                     onClick={() => openProductionModal(departments[0])}
                                 >
                                     <Video className="mr-2" size={16} /> Create Video
@@ -211,7 +211,7 @@ export const Home = () => {
                         <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm relative overflow-hidden">
                             <div className="absolute -top-4 -right-4 w-24 h-24 bg-purple-500/5 rounded-full" />
                             <TrendingUp className="text-purple-500 mb-4" size={24} />
-                            <p className="text-3xl font-heading font-bold text-slate-900 flex items-end gap-1">72<span className="text-xl text-slate-400">%</span></p>
+                            <p className="text-3xl font-heading font-bold text-slate-900 flex items-end gap-1">72<span className="text-xl text-content-secondary">%</span></p>
                             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1 mb-3">Average Engagement</p>
                             <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                                 <div className="bg-gradient-purple h-full w-[72%]" />
@@ -224,7 +224,7 @@ export const Home = () => {
                             <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mt-1 mb-3">Unread Communications</p>
                             <div className="flex items-center gap-1.5">
                                 <div className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                                <span className="text-xs font-bold text-orange-600">Action required</span>
+                                <span className="text-xs font-bold text-orange-700">Action required</span>
                             </div>
                         </div>
                     </div>
@@ -274,9 +274,9 @@ export const Home = () => {
                             </div>
                         )) : (
                             <div className="p-10 flex flex-col items-center justify-center text-center">
-                                <Calendar className="text-slate-300 mb-3" size={32} />
+                                <Calendar className="text-slate-500 mb-3" size={32} />
                                 <p className="text-slate-500 font-semibold">No upcoming broadcasts.</p>
-                                <p className="text-sm text-slate-400 mt-1">Schedule a video broadcast to keep your team aligned.</p>
+                                <p className="text-sm text-content-secondary mt-1">Schedule a video broadcast to keep your team aligned.</p>
                                 <Button variant="secondary" size="sm" className="mt-4" onClick={() => setIsModalOpen(true)}>Create Schedule</Button>
                             </div>
                         )}

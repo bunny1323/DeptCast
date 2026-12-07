@@ -29,7 +29,7 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
-    className={cn("text-2xl font-semibold leading-none tracking-tight font-heading text-white", className)}
+    className={cn("text-2xl font-semibold leading-none tracking-tight font-heading text-content-heading", className)}
     {...props}
   />
 ));
@@ -38,7 +38,7 @@ CardTitle.displayName = "CardTitle";
 const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn("text-sm text-gray-400 font-light", className)}
+    className={cn("text-sm text-content-secondary font-light", className)}
     {...props}
   />
 ));

@@ -12,11 +12,11 @@ export function HistoryPanel() {
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center space-x-3">
           <History className="w-6 h-6 text-brand" />
-          <h2 className="text-2xl font-heading font-semibold text-white">Recent Generations</h2>
+          <h2 className="text-2xl font-heading font-semibold text-content-heading">Recent Generations</h2>
         </div>
         <button 
           onClick={clearHistory}
-          className="text-sm text-gray-400 hover:text-red-400 transition-colors flex items-center space-x-1"
+          className="text-sm text-content-secondary hover:text-red-600 transition-colors flex items-center space-x-1"
         >
           <Trash2 className="w-4 h-4" />
           <span>Clear History</span>
@@ -50,11 +50,11 @@ export function HistoryPanel() {
               </div>
             </div>
             <div className="p-4">
-              <p className="text-sm text-gray-300 line-clamp-2 leading-relaxed" title={item.prompt}>
+              <p className="text-sm text-content-body line-clamp-2 leading-relaxed" title={item.prompt}>
                 {item.prompt}
               </p>
               <div className="flex items-center justify-between mt-4">
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-content-secondary">
                   {new Date(item.timestamp).toLocaleDateString()}
                 </span>
                 <span className="text-xs font-mono text-brand bg-brand/10 px-2 py-1 rounded">

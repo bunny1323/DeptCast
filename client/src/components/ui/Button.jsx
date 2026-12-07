@@ -34,7 +34,7 @@ export const Button = React.forwardRef(({
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       className={cn(
-        "inline-flex items-center justify-center rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex items-center justify-center rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:pointer-events-none disabled:opacity-100 disabled:bg-slate-100 disabled:text-slate-700 disabled:border-slate-200 disabled:shadow-none",
         buttonVariants[variant],
         buttonSizes[size],
         className

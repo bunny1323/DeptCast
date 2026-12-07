@@ -90,7 +90,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                     </div>
 
                     <div className="flex-1 overflow-y-auto stealth-scrollbar p-6 space-y-2">
-                        <p className="px-4 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Strategic Blueprints</p>
+                        <p className="px-4 text-[10px] font-black text-content-secondary uppercase tracking-widest mb-4">Strategic Blueprints</p>
                         {config.department?.templates?.map((t) => (
                             <button
                                 key={t.id}
@@ -104,7 +104,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                             >
                                 <div className={cn(
                                     "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-                                    config.template?.id === t.id ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-400 group-hover:bg-slate-200"
+                                    config.template?.id === t.id ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600 group-hover:bg-slate-200"
                                 )}>
                                     <FileText size={18} />
                                 </div>
@@ -115,7 +115,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                     )}>{t.title}</p>
                                     <p className={cn(
                                         "text-[9px] font-bold uppercase tracking-widest mt-0.5",
-                                        config.template?.id === t.id ? "text-indigo-500" : "text-slate-400"
+                                        config.template?.id === t.id ? "text-indigo-500" : "text-content-secondary"
                                     )}>AI Ready Blueprint</p>
                                 </div>
                                 {config.template?.id === t.id && (
@@ -143,27 +143,27 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                         "w-10 h-10 rounded-2xl flex items-center justify-center text-xs font-black transition-all",
                                         step >= item.s 
                                             ? "bg-slate-900 text-white shadow-xl shadow-slate-900/20" 
-                                            : "bg-slate-50 text-slate-300"
+                                            : "bg-slate-50 text-slate-600"
                                     )}>
                                         {step > item.s ? <CheckCircle size={18} /> : item.s}
                                     </div>
                                     <div className="flex flex-col">
                                         <span className={cn(
                                             "text-[10px] font-black uppercase tracking-[0.2em] leading-none mb-1",
-                                            step === item.s ? "text-slate-900" : "text-slate-300"
+                                            step === item.s ? "text-slate-900" : "text-slate-600"
                                         )}>
                                             Stage 0{item.s}
                                         </span>
                                         <span className={cn(
                                             "text-xs font-black transition-colors",
-                                            step === item.s ? "text-indigo-600 font-extrabold" : "text-slate-300"
+                                            step === item.s ? "text-indigo-600 font-extrabold" : "text-content-secondary"
                                         )}>{item.label}</span>
                                     </div>
                                     {item.s < 3 && <ChevronRight size={14} className="text-slate-200" />}
                                 </div>
                             ))}
                         </div>
-                        <button onClick={onClose} className="p-3 rounded-2xl hover:bg-slate-100 text-slate-400 hover:text-slate-900 transition-all">
+                        <button onClick={onClose} className="p-3 rounded-2xl hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all">
                             <X size={24} />
                         </button>
                     </div>
@@ -197,13 +197,13 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                             >
                                                 <div className={cn(
                                                     "w-16 h-16 rounded-[2rem] flex items-center justify-center transition-all duration-500 shadow-sm",
-                                                    config.style === s.id ? "bg-indigo-600 text-white" : "bg-white text-slate-400 group-hover:bg-slate-900 group-hover:text-white"
+                                                    config.style === s.id ? "bg-indigo-600 text-white" : "bg-white text-slate-600 group-hover:bg-slate-900 group-hover:text-white"
                                                 )}>
                                                     <s.icon size={32} />
                                                 </div>
                                                 <div>
                                                     <p className="text-xl font-black text-slate-900 leading-tight">{s.name}</p>
-                                                    <p className="text-[11px] text-slate-400 font-extrabold mt-2 uppercase tracking-widest">{s.desc}</p>
+                                                    <p className="text-[11px] text-content-secondary font-extrabold mt-2 uppercase tracking-widest">{s.desc}</p>
                                                 </div>
                                                 {config.style === s.id && (
                                                     <div className="absolute top-8 right-8 text-indigo-600">
@@ -234,7 +234,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                                     "min-w-[200px] flex-1 p-8 rounded-[2.5rem] border transition-all flex flex-col items-center text-center gap-4 group",
                                                     config.dimension === d.id 
                                                         ? "bg-slate-900 text-white border-slate-900 shadow-2xl shadow-slate-900/20" 
-                                                        : "bg-slate-50 border-transparent text-slate-400 hover:bg-white hover:border-slate-200"
+                                                        : "bg-slate-50 border-transparent text-content-secondary hover:bg-white hover:border-slate-200"
                                                 )}
                                             >
                                                 <div className={cn(
@@ -265,7 +265,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                         value={config.customPrompt}
                                         onChange={(e) => setConfig({ ...config, customPrompt: e.target.value })}
                                         placeholder="Add specific instructions for this production intelligence flow..."
-                                        className="w-full h-40 bg-slate-50 border border-slate-100 rounded-[2.5rem] p-10 text-base text-slate-900 shadow-inner placeholder:text-slate-300 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all resize-none font-medium leading-relaxed"
+                                        className="w-full h-40 bg-slate-50 border border-slate-100 rounded-[2.5rem] p-10 text-content-body shadow-inner placeholder:text-content-muted focus:outline-none focus:border-indigo-600 focus:bg-white transition-all resize-none font-medium leading-relaxed"
                                     />
                                 </div>
                             </div>
@@ -276,7 +276,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                 <div className="flex items-center justify-between mb-8">
                                      <div className="space-y-2">
                                          <h3 className="text-4xl font-heading font-black text-slate-900 leading-none">Intelligence Synthesis</h3>
-                                         <p className="text-[11px] text-slate-400 font-extrabold uppercase tracking-widest">Constructing high-fidelity visual prompts</p>
+                                         <p className="text-[11px] text-content-secondary font-extrabold uppercase tracking-widest">Constructing high-fidelity visual prompts</p>
                                      </div>
                                      <div className="px-5 py-2.5 rounded-full bg-indigo-600 text-white text-[10px] font-black uppercase tracking-widest shadow-xl shadow-indigo-600/20 flex items-center gap-3">
                                          <Sparkles size={14} className="animate-pulse" /> AutoGen Powered
@@ -295,8 +295,8 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                                                     <p className="text-xl text-slate-900 font-black leading-tight italic">"{scene.description}"</p>
                                                 </div>
                                                 <div className="p-8 rounded-[2rem] bg-white border border-slate-100 shadow-inner space-y-3">
-                                                     <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Visual Prompt Architecture</p>
-                                                     <p className="text-sm text-slate-500 font-medium leading-relaxed">{scene.prompt}</p>
+                                                     <p className="text-[10px] font-black text-content-secondary uppercase tracking-widest">Visual Prompt Architecture</p>
+                                                     <p className="text-sm text-content-secondary font-medium leading-relaxed">{scene.prompt}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -308,7 +308,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
 
                     {/* Footer Actions */}
                     <div className="p-12 border-t border-slate-100 flex items-center justify-between bg-white/80 backdrop-blur-md">
-                        <div className="flex items-center gap-4 text-slate-400">
+                        <div className="flex items-center gap-4 text-content-secondary">
                             <Clock size={18} className="text-indigo-400" />
                             <span className="text-[11px] font-black uppercase tracking-widest">Est. Latency: 3m 45s</span>
                         </div>
@@ -316,7 +316,7 @@ export const CreateVideoModal = ({ isOpen, onClose, initialDepartment }) => {
                             {step > 1 && (
                                 <button
                                     onClick={() => setStep(step - 1)}
-                                    className="px-10 py-5 rounded-full text-xs font-black text-slate-400 hover:text-slate-900 transition-all uppercase tracking-widest"
+                                    className="px-10 py-5 rounded-full text-xs font-black text-content-secondary hover:text-slate-900 transition-all uppercase tracking-widest"
                                 >
                                     Back
                                 </button>

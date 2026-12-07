@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
 import { motion } from 'framer-motion';
 import { 
     Building2, Globe, Mail, Phone, MapPin, 
@@ -12,6 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { cn } from '../../lib/utils';
 
 export const Company = () => {
+    const [, setLocation] = useLocation();
     const { activeOrg, setActiveOrg } = useStore();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -96,7 +98,7 @@ export const Company = () => {
     if (loading) return (
         <div className="flex flex-col items-center justify-center p-20 space-y-4">
             <Loader2 className="animate-spin text-brand" size={40} />
-            <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">Synchronizing Identity...</p>
+            <p className="text-content-secondary font-bold uppercase tracking-widest text-xs">Synchronizing Identity...</p>
         </div>
     );
     
@@ -154,10 +156,10 @@ export const Company = () => {
                     
                     <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-10">
                         <div className="space-y-4">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block ml-1">Company Logo</label>
+                            <label className="text-[10px] font-bold text-content-secondary uppercase tracking-widest block ml-1">Company Logo</label>
                             <div className="group relative w-full aspect-square bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-brand hover:bg-blue-50 transition-all">
-                                <Upload className="text-slate-400 group-hover:text-brand transition-colors" size={32} />
-                                <span className="text-[10px] font-bold text-slate-400 group-hover:text-brand uppercase tracking-widest">Upload Image</span>
+                                <Upload className="text-slate-600 group-hover:text-brand transition-colors" size={32} />
+                                <span className="text-[10px] font-bold text-content-secondary group-hover:text-brand uppercase tracking-widest">Upload Image</span>
                             </div>
                         </div>
 
@@ -166,21 +168,21 @@ export const Company = () => {
                                 <label className="text-xs font-bold text-slate-700 flex items-center gap-1">Company Name <span className="text-red-500">*</span></label>
                                 <input 
                                     type="text" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all" placeholder="e.g. Acme Corp"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-content-body placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all" placeholder="e.g. Acme Corp"
                                 />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-slate-700">Tagline / Slogan</label>
                                 <input 
                                     type="text" value={formData.tagline} onChange={e => setFormData({...formData, tagline: e.target.value})}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all" placeholder="e.g. Delivering Excellence, Every Day"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-content-body placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all" placeholder="e.g. Delivering Excellence, Every Day"
                                 />
                             </div>
                             <div className="space-y-2">
                                 <label className="text-xs font-bold text-slate-700">About the Company</label>
                                 <textarea 
                                     rows={4} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all resize-none" placeholder="Brief description of what your company does..."
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-content-body placeholder:text-content-muted focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all resize-none" placeholder="Brief description of what your company does..."
                                 />
                             </div>
                         </div>
@@ -204,7 +206,7 @@ export const Company = () => {
                                     <option value="" disabled>Select industry...</option>
                                     {sectors.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                                 </select>
-                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-brand transition-colors" size={18} />
+                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none group-hover:text-brand transition-colors" size={18} />
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -221,13 +223,13 @@ export const Company = () => {
                                     <option value="201-500">201-500 employees</option>
                                     <option value="500+">500+ employees</option>
                                 </select>
-                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-hover:text-brand transition-colors" size={18} />
+                                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none group-hover:text-brand transition-colors" size={18} />
                             </div>
                         </div>
                         <div className="space-y-2">
                             <label className="text-xs font-bold text-slate-700">Website</label>
                             <div className="relative group flex items-center">
-                                <Globe2 className="absolute left-4 text-slate-400" size={18} />
+                                <Globe2 className="absolute left-4 text-slate-600" size={18} />
                                 <input 
                                     type="url" value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})}
                                     className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-12 py-3 text-slate-900 focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand font-medium text-sm transition-all" placeholder="https://www.yourcompany.com"
@@ -320,8 +322,8 @@ export const Company = () => {
                         </div>
                         <div className="flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest">
                             <span className="text-brand">{selectedDepts.length} selected</span>
-                            <button className="text-slate-400 hover:text-slate-700 transition-colors" onClick={() => setSelectedDepts(departments.map(d => d.id))}>Select All</button>
-                            <button className="text-slate-400 hover:text-slate-700 transition-colors" onClick={() => setSelectedDepts([])}>Clear</button>
+                            <button className="text-content-secondary hover:text-content-primary transition-colors" onClick={() => setSelectedDepts(departments.map(d => d.id))}>Select All</button>
+                            <button className="text-content-secondary hover:text-content-primary transition-colors" onClick={() => setSelectedDepts([])}>Clear</button>
                         </div>
                     </div>
 
@@ -345,7 +347,7 @@ export const Company = () => {
                                     >
                                         <div className={cn(
                                             "w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
-                                            active ? "bg-brand text-white" : "bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600"
+                                            active ? "bg-brand text-white" : "bg-slate-100 text-content-secondary group-hover:bg-slate-200 group-hover:text-content-primary"
                                         )}>
                                             <Briefcase size={16} />
                                         </div>
@@ -362,7 +364,7 @@ export const Company = () => {
                             <Layers className="text-slate-300" size={48} />
                             <div>
                                 <p className="text-slate-500 font-bold">No departments to display</p>
-                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Select an Industry from the Organization Details section above</p>
+                                <p className="text-[10px] text-content-secondary font-bold uppercase tracking-widest mt-1">Select an Industry from the Organization Details section above</p>
                             </div>
                         </div>
                     )}
