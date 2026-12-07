@@ -9,3 +9,4 @@ google-genai
 google-cloud-aiplatform
 jsonschema
 pyautogen==0.2.35
+google-generativeai
