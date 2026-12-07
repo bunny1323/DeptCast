@@ -71,6 +71,18 @@ export const getTemplatesByDepartment = (deptId) => api.get(`/departments/${dept
 
 export const getSectors = () => api.get('/sectors').then(res => res.data);
 export const getDepartmentsBySector = (sectorId) => api.get(`/sectors/${sectorId}/departments`).then(res => res.data);
+export const getDepartmentsAcrossIndustries = async () => {
+    const industries = await getWizardBootstrap();
+    const departments = new Map();
+    for (const industry of industries || []) {
+        for (const department of industry.departments || []) {
+            if (!departments.has(department.id)) {
+                departments.set(department.id, { ...department, industryId: industry.id });
+            }
+        }
+    }
+    return [...departments.values()];
+};
 
 // Dashboard APIs
 export const getDashboardStats = () => api.get('/dashboard/stats').then(res => res.data);

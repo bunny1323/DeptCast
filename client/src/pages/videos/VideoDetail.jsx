@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useLocation } from 'wouter';
-import { getProjectDetails, getMediaUrl, regenerateScene } from '../../services/api';
+import { getProjectDetails, getMediaUrl, generateVideo, regenerateScene } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
-import { ArrowLeft, Loader2, Download, Video as VideoIcon, RotateCw, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Download, Video as VideoIcon, RotateCw, CheckCircle2, Play } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export const VideoDetail = () => {
@@ -13,14 +13,17 @@ export const VideoDetail = () => {
     const [scenes, setScenes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [regenerating, setRegenerating] = useState(null);
+    const [pageError, setPageError] = useState('');
 
     const fetchDetails = async () => {
         try {
             const data = await getProjectDetails(projectId);
             setProject(data.project);
             setScenes(data.scenes);
+            setPageError('');
         } catch(err) {
-            console.error(err);
+            console.error('Video project request failed:', err.response?.status || err.code || err.name);
+            setPageError(err.response?.data?.error || err.message || 'Could not load this video project.');
         } finally {
             setLoading(false);
         }
@@ -43,8 +46,8 @@ export const VideoDetail = () => {
             await regenerateScene(sceneId, null);
             await fetchDetails();
         } catch(e) {
-            console.error(e);
-            alert("Failed to regenerate scene");
+            console.error('Scene regeneration request failed:', e.response?.status || e.code || e.name);
+            setPageError(e.response?.data?.error || e.message || 'Failed to regenerate this scene.');
         } finally {
             setRegenerating(null);
         }
@@ -61,7 +64,9 @@ export const VideoDetail = () => {
     if (!project) {
         return (
             <div className="text-center py-20 bg-dark-glass backdrop-blur-md rounded-2xl max-w-lg mx-auto">
-                <h2 className="text-2xl font-bold mb-4">Video Not Found</h2>
+                <h2 className="text-2xl font-bold mb-4">{pageError ? 'Unable to Load Video' : 'Video Not Found'}</h2>
+                {pageError && <p role="alert" className="text-red-700 mb-4">{pageError}</p>}
+                {pageError && <Button onClick={fetchDetails} variant="outline" className="mr-3">Retry</Button>}
                 <Button onClick={() => setLocation('/')} variant="secondary">Back to Dashboard</Button>
             </div>
         );
@@ -74,12 +79,11 @@ export const VideoDetail = () => {
     const handleStartRender = async () => {
         setLoading(true);
         try {
-            const { generateVideo } = await import('../../services/api');
             await generateVideo(projectId);
             await fetchDetails();
         } catch(e) {
-            console.error(e);
-            alert("Failed to start rendering.");
+            console.error('Video rendering request failed:', e.response?.status || e.code || e.name);
+            setPageError(e.response?.data?.error || e.message || 'Failed to start video rendering.');
         } finally {
             setLoading(false);
         }
@@ -87,6 +91,11 @@ export const VideoDetail = () => {
 
     return (
         <div className="max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
+            {pageError && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                    {pageError}
+                </div>
+            )}
             
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">

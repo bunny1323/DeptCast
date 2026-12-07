@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -9,53 +9,208 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
-import { generateBlueprint, createProject, getMediaUrl } from '../../services/api';
+import {
+    createProject,
+    generateBlueprint,
+    generateReferenceImage,
+    generateVideo,
+    checkBlueprintStatus,
+    getDepartmentsBySector,
+    getMediaUrl,
+    getSectors,
+    getTemplatesByDepartment
+} from '../../services/api';
 import { DimensionSelector } from './DimensionSelector';
+
+const getBlueprintDescription = (keyPoints) => {
+    try {
+        const points = JSON.parse(keyPoints);
+        return Array.isArray(points) ? points.slice(0, 2).join(' · ') : '';
+    } catch {
+        return '';
+    }
+};
 
 export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [, setLocation] = useLocation();
-    
+    const [industries, setIndustries] = useState([]);
+    const [industryId, setIndustryId] = useState('');
+    const [departments, setDepartments] = useState([]);
+    const [departmentId, setDepartmentId] = useState('');
+    const [templates, setTemplates] = useState([]);
+    const [loadingIndustries, setLoadingIndustries] = useState(false);
+    const [loadingDepartments, setLoadingDepartments] = useState(false);
+    const [loadingTemplates, setLoadingTemplates] = useState(false);
+    const [workflowError, setWorkflowError] = useState('');
+    const [imageGenerationFailed, setImageGenerationFailed] = useState(false);
+    const initialDepartmentId = useRef(null);
+
     // Store configuration
     const [config, setConfig] = useState({
         template: null, // This is the Blueprint in UI
         dimension: '16:9',
         style: 'Hyper Realistic',
-        duration: 4,
+        duration: 8,
         customPrompt: ''
     });
     
     const [aiResult, setAiResult] = useState('');
     const [isEditingTemplate, setIsEditingTemplate] = useState(false);
 
-    // Reset when modal opens with a new department
+    // Load the industry catalog whenever the generator opens.
     useEffect(() => {
-        if (isOpen && selectedDepartment) {
+        if (isOpen) {
             setStep(1);
-            setConfig(prev => ({
-                ...prev,
-                template: selectedDepartment.templates?.[0] || null,
+            setLoading(false);
+            setIndustries([]);
+            setIndustryId('');
+            setDepartments([]);
+            setDepartmentId('');
+            setTemplates([]);
+            setWorkflowError('');
+            setImageGenerationFailed(false);
+            setDraftProjectId(null);
+            setDraftImageUrl(null);
+            initialDepartmentId.current = selectedDepartment?.id || null;
+            setConfig({
+                template: null,
                 customPrompt: '',
                 dimension: '16:9',
                 style: 'Hyper Realistic',
-                duration: 15
-            }));
+                duration: 8
+            });
             setAiResult('');
-        }
-    }, [isOpen, selectedDepartment]);
+            setIsEditingTemplate(false);
+            setLoadingIndustries(true);
 
-    const templates = selectedDepartment?.templates || [];
+            let active = true;
+            getSectors()
+                .then((data) => {
+                    if (!active) return;
+                    const availableIndustries = Array.isArray(data) ? data : [];
+                    setIndustries(availableIndustries);
+                    if (availableIndustries.length === 0) {
+                        setWorkflowError('No industries are available yet. Please contact your workspace administrator.');
+                        return;
+                    }
+                    const initialIndustry = availableIndustries.find(item => item.id === selectedDepartment?.industryId)
+                        || availableIndustries[0];
+                    setIndustryId(initialIndustry.id);
+                })
+                .catch((error) => {
+                    if (active) {
+                        setWorkflowError(error.response?.data?.error || 'Could not load industries. Please try again.');
+                    }
+                })
+                .finally(() => {
+                    if (active) setLoadingIndustries(false);
+                });
+
+            return () => {
+                active = false;
+            };
+        }
+    }, [isOpen, selectedDepartment?.industryId]);
+
+    useEffect(() => {
+        if (!isOpen || !industryId) return undefined;
+
+        let active = true;
+        setDepartments([]);
+        setDepartmentId('');
+        setTemplates([]);
+        setConfig(prev => ({ ...prev, template: null }));
+        setLoadingDepartments(true);
+        setWorkflowError('');
+
+        getDepartmentsBySector(industryId)
+            .then((data) => {
+                if (!active) return;
+                const availableDepartments = Array.isArray(data) ? data : [];
+                setDepartments(availableDepartments);
+                const initialDepartment = initialDepartmentId.current
+                    ? availableDepartments.find(item => item.id === initialDepartmentId.current)
+                    : null;
+                initialDepartmentId.current = null;
+                if (initialDepartment) {
+                    setDepartmentId(initialDepartment.id);
+                } else {
+                    setDepartmentId('');
+                    setTemplates([]);
+                    setConfig(prev => ({ ...prev, template: null }));
+                    setAiResult('');
+                    setStep(1);
+                    if (availableDepartments.length === 0) {
+                        setWorkflowError('No departments are configured for this industry.');
+                    }
+                }
+            })
+            .catch((error) => {
+                if (active) {
+                    setWorkflowError(error.response?.data?.error || 'Could not load departments for this industry.');
+                }
+            })
+            .finally(() => {
+                if (active) setLoadingDepartments(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [isOpen, industryId, selectedDepartment?.id]);
+
+    useEffect(() => {
+        if (!isOpen || !departmentId) return undefined;
+
+        let active = true;
+        setTemplates([]);
+        setConfig(prev => ({ ...prev, template: null }));
+        setLoadingTemplates(true);
+        setWorkflowError('');
+
+        getTemplatesByDepartment(departmentId)
+            .then((data) => {
+                if (!active) return;
+                const availableTemplates = Array.isArray(data) ? data : [];
+                setTemplates(availableTemplates);
+                setConfig(prev => ({ ...prev, template: availableTemplates[0] || null }));
+                if (availableTemplates.length === 0) {
+                    setWorkflowError('No blueprints are available for this department.');
+                }
+            })
+            .catch((error) => {
+                if (active) {
+                    setWorkflowError(error.response?.data?.error || 'Could not load blueprints for this department.');
+                }
+            })
+            .finally(() => {
+                if (active) setLoadingTemplates(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [isOpen, departmentId]);
+
+    const department = departments.find(item => item.id === departmentId) || null;
 
     const handleMagic = async () => {
+        if (!industryId || !departmentId || !config.template?.id) {
+            setWorkflowError('Select an industry, department, and blueprint before generating.');
+            return;
+        }
         setLoading(true);
+        setWorkflowError('');
         try {
             const result = await generateBlueprint({
-                department: selectedDepartment.name,
+                industryId,
+                departmentId,
                 templateId: config.template?.id,
                 style: config.style,
                 dimension: config.dimension,
-                additionalPrompt: config.customPrompt || "Standard generation without additional constraints."
+                additionalPrompt: config.customPrompt
             });
             
             if (!result.jobId) throw new Error("Failed to initialize AI Job.");
@@ -63,7 +218,6 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
             setStep(2); // Move to loading screen immediately
             
             // Start polling the backend for completion
-            const { checkBlueprintStatus } = await import('../../services/api');
             let attempts = 0;
             const maxAttempts = 40; // 40 * 3 seconds = 120 seconds total
             let blueprintText = "";
@@ -87,10 +241,8 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
             
             setAiResult(blueprintText);
         } catch (error) {
-            console.error("AI execution failed:", error);
-            const backendError = error.response?.data?.error || error.message;
-            const backendHint = error.response?.data?.hint ? `\nHint: ${error.response.data.hint}` : "";
-            alert(`Failed to synthesize strategic template.\nError: ${backendError}${backendHint}`);
+            console.error("AI execution failed:", error.response?.status || error.code || error.name);
+            setWorkflowError(error.response?.data?.error || error.message || 'Blueprint generation failed. Please try again.');
             setStep(1); // Revert step on error
         } finally {
             setLoading(false);
@@ -101,36 +253,48 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
     const [draftImageUrl, setDraftImageUrl] = useState(null);
 
     const handleFinalize = async () => {
+        if (!industryId || !departmentId || !config.template?.id || !aiResult.trim()) {
+            setWorkflowError('Generate or review a blueprint before creating the video project.');
+            return;
+        }
         setLoading(true);
+        setWorkflowError('');
         try {
             const finalPrompt = `[Style: ${config.style}, Ratio: ${config.dimension}, Target Length: ${config.duration}s]\n\n${aiResult}`;
             const projectResult = await createProject({
-                department: selectedDepartment.name,
+                industryId,
+                departmentId,
                 templateId: config.template?.id,
                 style: config.style,
                 dimension: config.dimension,
-                targetDuration: parseInt(config.duration),
-                intent: config.template?.title || 'Unknown',
+                targetDuration: Number(config.duration),
                 additionalPrompt: finalPrompt
             });
             const projectId = projectResult.project?._id || projectResult.project?.id;
 
-            if (projectId) {
-                setDraftProjectId(projectId);
-                setStep(3); // Visual Draft step
+            if (!projectId) throw new Error('Project creation returned no project ID.');
+            setDraftProjectId(projectId);
+            setStep(3);
+            setImageGenerationFailed(false);
 
-                try {
-                    const { generateReferenceImage } = await import('../../services/api');
-                    const imageResult = await generateReferenceImage(projectId);
-                    setDraftImageUrl(imageResult.imageUrl);
-                } catch (imgErr) {
-                    console.warn("Failed to generate image draft, proceeding to video", imgErr);
-                    await handleGenerateVideo(projectId);
+            try {
+                const imageResult = await generateReferenceImage(projectId);
+                if (!imageResult?.imageUrl) {
+                    throw new Error('Image service returned no reference image.');
                 }
+                setDraftImageUrl(imageResult.imageUrl);
+            } catch (imgErr) {
+                console.error("Reference image generation failed:", imgErr.response?.status || imgErr.code || imgErr.name);
+                setImageGenerationFailed(true);
+                setWorkflowError(
+                    imgErr.response?.data?.error ||
+                    imgErr.message ||
+                    'Reference image generation failed. You can continue without it or retry later.'
+                );
             }
         } catch (error) {
-            console.error("Project generation failed", error);
-            alert("Failed to create video project.");
+            console.error("Project generation failed", error.response?.status || error.code || error.name);
+            setWorkflowError(error.response?.data?.error || error.message || 'Failed to create video project.');
         } finally {
             setLoading(false);
         }
@@ -138,22 +302,27 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
 
     const handleGenerateVideo = async (pid) => {
         const idToUse = pid || draftProjectId;
+        if (!idToUse) {
+            setWorkflowError('The project ID is missing. Create the video project again.');
+            return;
+        }
         setLoading(true);
+        setWorkflowError('');
         try {
-            const { generateVideo } = await import('../../services/api');
             await generateVideo(idToUse);
             onClose();
             setLocation(`/videos/${idToUse}`);
         } catch (err) {
-            console.error("Auto-gen trigger failed", err);
-            alert("Failed to trigger video generation.");
+            console.error("Video generation request failed", err.response?.status || err.code || err.name);
+            setWorkflowError(err.response?.data?.error || err.message || 'Failed to start video generation.');
+        } finally {
             setLoading(false);
         }
     };
 
     return (
         <AnimatePresence>
-            {isOpen && selectedDepartment && (
+            {isOpen && (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 md:p-8 overflow-hidden font-sans">
                     {/* Backdrop */}
                     <motion.div 
@@ -175,20 +344,78 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                         
                         {/* Left Pane: Blueprint Selection */}
                         <div className="w-full md:w-80 border-r border-slate-200 bg-[#4F46E5] flex flex-col h-full flex-shrink-0 text-white">
-                            <div className="p-8 border-b border-white/10 space-y-4">
+                            <div className="p-6 border-b border-white/10 space-y-4">
                                 <div className="space-y-1">
                                      <div className="flex items-center gap-2 text-indigo-200 text-[11px] font-bold uppercase tracking-widest mb-2">
-                                         <span>Departments</span> <span className="opacity-50">/</span> <span className="text-white">{selectedDepartment.name}</span>
+                                         <span>Industry</span> <span className="opacity-50">/</span> <span className="text-white">{industries.find(item => item.id === industryId)?.name || 'Select an industry'}</span>
                                      </div>
+                                </div>
+                                <div className="space-y-3">
+                                    <label className="block text-[10px] font-bold uppercase tracking-widest text-indigo-100" htmlFor="production-industry">
+                                        Industry
+                                    </label>
+                                    <select
+                                        id="production-industry"
+                                        value={industryId}
+                                        onChange={(event) => {
+                                            initialDepartmentId.current = null;
+                                            setIndustryId(event.target.value);
+                                            setDepartmentId('');
+                                            setDepartments([]);
+                                            setTemplates([]);
+                                            setConfig(prev => ({ ...prev, template: null }));
+                                            setWorkflowError('');
+                                            setAiResult('');
+                                            setStep(1);
+                                        }}
+                                        disabled={loadingIndustries || industries.length === 0 || loading}
+                                        className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-white/60 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {loadingIndustries && <option value="">Loading industries...</option>}
+                                        {!loadingIndustries && industries.length === 0 && <option value="">No industries available</option>}
+                                        {!loadingIndustries && industries.length > 0 && <option value="">Select an industry</option>}
+                                        {industries.map(industry => (
+                                            <option key={industry.id} value={industry.id} className="text-slate-900">
+                                                {industry.name}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <label className="block text-[10px] font-bold uppercase tracking-widest text-indigo-100" htmlFor="production-department">
+                                        Department
+                                    </label>
+                                    <select
+                                        id="production-department"
+                                        value={departmentId}
+                                        onChange={(event) => {
+                                            setDepartmentId(event.target.value);
+                                            setTemplates([]);
+                                            setConfig(prev => ({ ...prev, template: null }));
+                                            setWorkflowError('');
+                                            setAiResult('');
+                                            setStep(1);
+                                        }}
+                                        disabled={!industryId || loadingDepartments || departments.length === 0 || loading}
+                                        className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm font-medium text-white outline-none focus:ring-2 focus:ring-white/60 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {loadingDepartments && <option value="">Loading departments...</option>}
+                                        {!loadingDepartments && departments.length === 0 && <option value="">No departments available</option>}
+                                        {!loadingDepartments && departments.length > 0 && <option value="">Select a department</option>}
+                                        {departments.map(item => (
+                                            <option key={item.id} value={item.id} className="text-slate-900">
+                                                {item.name}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
                                         <Building2 className="h-6 w-6 text-white" />
                                     </div>
                                     <div className="flex flex-col">
-                                        <h2 className="text-xl font-heading font-bold leading-tight">{selectedDepartment.name}</h2>
+                                        <h2 className="text-xl font-heading font-bold leading-tight">{department?.name || 'Select a department'}</h2>
                                         <p className="text-[10px] text-indigo-200 font-medium mt-1 pr-2 line-clamp-2">
-                                            {selectedDepartment.description || 'Internal communications and training.'}
+                                            {department?.description || 'Choose a department to load its blueprints.'}
                                         </p>
                                     </div>
                                 </div>
@@ -208,12 +435,25 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                     Select Blueprint
                                 </div>
                                 <div className="flex-1 overflow-y-auto stealth-scrollbar p-3 space-y-1">
+                                    {loadingTemplates && (
+                                        <p className="px-3 py-4 text-sm text-content-secondary" role="status">Loading blueprints...</p>
+                                    )}
+                                    {!loadingTemplates && departmentId && templates.length === 0 && (
+                                        <p className="px-3 py-4 text-sm text-content-secondary">No blueprints are configured for this department.</p>
+                                    )}
                                     {templates.map((tpl, i) => (
                                         <button
                                             key={tpl.id}
-                                            onClick={() => setConfig({ ...config, template: tpl })}
+                                            type="button"
+                                            disabled={loading}
+                                            onClick={() => {
+                                                setConfig(prev => ({ ...prev, template: tpl }));
+                                                setAiResult('');
+                                                setStep(1);
+                                                setWorkflowError('');
+                                            }}
                                             className={cn(
-                                                "w-full px-4 py-3 rounded-xl transition-all text-left flex items-start flex-col gap-1 relative",
+                                                "w-full px-4 py-3 rounded-xl transition-all text-left flex items-start flex-col gap-1 relative disabled:cursor-not-allowed disabled:opacity-60",
                                                 config.template?.id === tpl.id 
                                                     ? "bg-white text-brand shadow-sm border border-slate-200 ring-1 ring-brand/10" 
                                                     : "hover:bg-slate-100 hover:text-slate-900 text-slate-600 border border-transparent"
@@ -227,7 +467,7 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                                 <span className="text-sm font-bold flex-1">{tpl.title}</span>
                                             </div>
                                             <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest opacity-60 font-semibold pl-6">
-                                                <Sparkles size={10} /> AI Script Ready
+                                                <Sparkles size={10} /> {getBlueprintDescription(tpl.keyPoints) || tpl.key}
                                             </div>
                                         </button>
                                     ))}
@@ -277,14 +517,19 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                             {/* Content Scroll Area */}
                             <div className="flex-1 overflow-y-auto stealth-scrollbar p-6 lg:p-10">
                                 <div className="max-w-3xl mx-auto">
+                                    {workflowError && (
+                                        <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                                            {workflowError}
+                                        </div>
+                                    )}
                                     {!config.template ? (
                                         <div className="h-64 flex flex-col items-center justify-center text-center space-y-4">
                                             <div className="w-16 h-16 bg-blue-50 text-indigo-400 rounded-2xl flex items-center justify-center mb-2">
                                                 <Video size={32} />
                                             </div>
-                                            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Select a Blueprint</h2>
+                                            <h2 className="text-xl font-bold text-slate-900 tracking-tight">Select an Industry, Department, and Blueprint</h2>
                                             <p className="text-sm text-slate-500 max-w-sm leading-relaxed">
-                                                Choose a video template from the menu on the left to start configuring and producing your corporate video.
+                                                Choose an industry and department to load the blueprints available for video production.
                                             </p>
                                         </div>
                                     ) : step === 1 ? (
@@ -443,7 +688,14 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 className="space-y-6 flex flex-col h-full items-center justify-center pt-8"
                                             >
-                                                {!draftImageUrl ? (
+                                                {!draftImageUrl && imageGenerationFailed ? (
+                                                    <div className="flex flex-col items-center justify-center p-12 text-center">
+                                                        <h3 className="text-2xl font-heading font-bold mb-2 text-slate-900">Reference Image Unavailable</h3>
+                                                        <p className="text-slate-600 font-medium max-w-lg">
+                                                            The project and reviewed blueprint are saved. Continue without a reference image, or close this window and try again later.
+                                                        </p>
+                                                    </div>
+                                                ) : !draftImageUrl ? (
                                                     <div className="flex flex-col items-center justify-center p-12 text-center">
                                                         <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
                                                         <h3 className="text-2xl font-heading font-bold mb-2 text-slate-900">Generating Visual Draft...</h3>
@@ -484,12 +736,12 @@ export const ProductionModal = ({ isOpen, onClose, selectedDepartment }) => {
                                         )}
                                         <Button 
                                             onClick={step === 1 ? handleMagic : step === 2 ? handleFinalize : () => handleGenerateVideo()}
-                                            disabled={loading || (step === 3 && !draftImageUrl)}
+                                            disabled={loading || (step === 3 && !draftImageUrl && !imageGenerationFailed)}
                                             className="bg-brand hover:bg-brand-600 text-white shadow-md shadow-brand/20 px-8 py-2.5 rounded-xl font-bold h-11 active:scale-95 transition-all text-sm btn-primary"
                                         >
                                             {loading ? <Loader2 className="animate-spin mr-2" size={18} /> : 
                                              step === 1 ? <Sparkles className="mr-2" size={18} /> : <CheckCircle2 className="mr-2" size={18} />}
-                                            {loading ? 'Processing...' : step === 1 ? 'Execute AI Magic' : step === 2 ? 'Generate Visual Draft' : 'Confirm & Produce Video'}
+                                            {loading ? 'Processing...' : step === 1 ? 'Execute AI Magic' : step === 2 ? 'Generate Visual Draft' : imageGenerationFailed ? 'Continue Without Image' : 'Confirm & Produce Video'}
                                         </Button>
                                     </div>
                                 </div>

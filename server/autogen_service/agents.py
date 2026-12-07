@@ -25,17 +25,22 @@ def run_autogen_workflow(department: str, style: str, template: str, dimension: 
     # Department-specific visual guidelines
     dept_guides = {
         "hr": "Visuals should feel warm, inclusive, and professional. Use natural office lighting, diverse human interactions, and soft color palettes.",
+        "human resources": "Visuals should feel warm, inclusive, and professional. Use natural office lighting, diverse human interactions, and soft color palettes.",
         "marketing": "Visuals should be vibrant, energetic, and high-contrast. Use dynamic camera angles, bold branding elements, and modern urban settings.",
         "it-support": "Visuals should be clean, tech-focused, and organized. Use cool lighting (blues/whites), futuristic interfaces, and minimalist workspaces.",
+        "it & technology": "Visuals should be clean, tech-focused, and organized. Use cool lighting (blues/whites), futuristic interfaces, and minimalist workspaces.",
+        "it support": "Visuals should be clean, tech-focused, and organized. Use cool lighting (blues/whites), futuristic interfaces, and minimalist workspaces.",
         "finance": "Visuals should be formal, trustworthy, and precise. Use classic architecture, data visualizations, and professional business attire.",
+        "finance & accounts": "Visuals should be formal, trustworthy, and precise. Use classic architecture, data visualizations, and professional business attire.",
         "operations": "Visuals should be industrial, efficient, and active. Use factory floors, logistics hubs, and smooth motion of machinery or goods.",
         "admin": "Visuals should be clear, corporate, and structured. Use standard office environments, organized desks, and calm atmospheres.",
-        "quality": "Visuals should be detail-oriented and clean. Use lab settings, inspection processes, and sharp, high-focus macro shots."
+        "administration": "Visuals should be clear, corporate, and structured. Use standard office environments, organized desks, and calm atmospheres.",
+        "quality": "Visuals should be detail-oriented and clean. Use lab settings, inspection processes, and sharp, high-focus macro shots.",
+        "quality control": "Visuals should be detail-oriented and clean. Use lab settings, inspection processes, and sharp, high-focus macro shots."
     }
-    dept_guide = dept_guides.get(department.lower(), "Visuals should be professional and aligned with modern corporate aesthetics.")
+    dept_guide = dept_guides.get(department.strip().lower(), "Visuals should be professional and aligned with modern corporate aesthetics.")
 
-    style_guide = ""
-    if style.lower() == "cinematic":
+    if style.strip().lower() in {"cinematic", "hyper realistic", "hyper-realistic", "photorealistic"}:
         style_guide = "Use photorealistic cinematic terms: volumetric lighting, anamorphic lenses, shallow depth of field, natural professional environments, realistic human presence."
     else:
         style_guide = "Use infographic and motion graphic terms: clean 2D vector illustrations, bold flat colors, kinetic typography, smooth isometric transitions, NO photorealism."
@@ -151,12 +156,8 @@ Output ONLY valid JSON:
     manager = autogen.GroupChatManager(groupchat=groupchat, llm_config=llm_config)
     user_proxy.initiate_chat(manager, message=initial_message)
 
-    final_data = {
-        "storyline": "Standard corporate video.",
-        "image_prompt": f"A professional {style} visual representing {department}.",
-        "scenes": [{"sceneNumber": 1, "description": "Intro", "prompt": f"A corporate scene for {department}."}]
-    }
-
+    final_data = None
+    parse_error = None
     for message in reversed(groupchat.messages):
         content = message.get("content", "")
         if "scenes" in content and "image_prompt" in content:
@@ -165,12 +166,28 @@ Output ONLY valid JSON:
                 match = re.search(r'\{.*\}', content, re.DOTALL)
                 if match:
                     parsed = json.loads(match.group(0))
-                    if "scenes" in parsed and "image_prompt" in parsed:
+                    scenes = parsed.get("scenes")
+                    if (
+                        isinstance(parsed.get("storyline"), str) and parsed["storyline"].strip()
+                        and isinstance(parsed.get("image_prompt"), str) and parsed["image_prompt"].strip()
+                        and isinstance(scenes, list) and scenes
+                        and all(
+                            isinstance(scene, dict)
+                            and isinstance(scene.get("description"), str) and scene["description"].strip()
+                            and isinstance(scene.get("prompt"), str) and scene["prompt"].strip()
+                            for scene in scenes
+                        )
+                    ):
                         final_data = parsed
                         break
-            except Exception:
-                pass
+            except json.JSONDecodeError as error:
+                parse_error = error
 
+    if final_data is None:
+        raise RuntimeError("AutoGen did not return a valid video plan.") from parse_error
+    expected_scene_count = 1 if target_duration <= 8 else 2
+    if len(final_data["scenes"]) != expected_scene_count:
+        raise RuntimeError("AutoGen returned a video plan with an invalid scene count.")
     return final_data
 
 def run_autogen_blueprint(department: str, style: str, template: str, dimension: str, user_prompt: str) -> str:
@@ -232,10 +249,12 @@ CRITICAL RULES:
     res = user_proxy.initiate_chat(agent, message=initial_message)
     
     # Extract the last message from the agent
-    final_text = "Video blueprint generation failed."
+    final_text = ""
     for msg in reversed(user_proxy.chat_messages[agent]):
         if msg.get("role") == "assistant" or msg.get("name") == "CreativeDirector":
-            final_text = msg.get("content", "").strip()
+            final_text = (msg.get("content") or "").strip()
             break
 
+    if not final_text:
+        raise RuntimeError("AutoGen did not return a video blueprint.")
     return final_text

@@ -1,5 +1,4 @@
 import prisma from '../db.js';
-import { getTemplateByDomain } from '../services/template.service.js';
 import { buildCinematicPrompt } from '../services/prompt.service.js';
 import { generateVideoVeoAsync } from '../services/veo.service.js';
 import { renderFinalVideo } from '../services/render.service.js';
@@ -26,12 +25,16 @@ export const generateVideo = async (req, res) => {
             where: { projectId },
             orderBy: { sceneNumber: 'asc' }
         });
+        if (scenes.length === 0) {
+            return res.status(400).json({ error: "This project has no scenes to render." });
+        }
         
         // Dynamic Credit Calculation: 1 credit per second (5 seconds per Veo scene)
         const totalDurationSeconds = scenes.length * 5;
         const CREDIT_COST = totalDurationSeconds;
         
         const org = await prisma.organization.findUnique({ where: { id: req.org.id || req.org._id } });
+        if (!org) return res.status(404).json({ error: "Organization not found." });
         if (org.credits < CREDIT_COST) {
             return res.status(402).json({ error: `Insufficient credits. This ${project.targetDuration}s video requires ${CREDIT_COST} credits.` });
         }
@@ -48,8 +51,6 @@ export const generateVideo = async (req, res) => {
             })
         ]);
 
-        const template = getTemplateByDomain(project.domain);
-        
         // Respond with updated status to trigger frontend polling immediately
         res.status(202).json({ 
             message: `Video generation started via Google Veo (${project.targetDuration}s)`, 
@@ -123,7 +124,11 @@ export const generateVideo = async (req, res) => {
 
                 console.log(`Project ${projectId} completely finished using Google Veo! URL: ${finalVideoUrl}`);
             } catch (err) {
-                console.error("Background Video Generation Failed for project", projectId, err);
+                console.error("Background video generation failed:", {
+                    projectId,
+                    errorType: err.name,
+                    providerStatus: err.response?.status || null
+                });
                 
                 // Refund Credits and mark failed
                 await prisma.$transaction([
@@ -142,8 +147,8 @@ export const generateVideo = async (req, res) => {
 
 
     } catch (error) {
-        console.error("Generate Video Error:", error);
-        res.status(500).json({ error: error.message });
+        console.error("Generate Video Error:", error.name, error.code || '');
+        res.status(500).json({ error: 'Could not start video generation.' });
     }
 };
 
@@ -152,13 +157,14 @@ export const regenerateScene = async (req, res) => {
         const { sceneId } = req.params;
         const { promptOverride } = req.body; // user can edit prompt
         
-        const scene = await prisma.scene.findUnique({ where: { id: sceneId }, include: { project: true } });
+        const scene = await prisma.scene.findUnique({
+            where: { id: sceneId },
+            include: { project: { include: { template: true } } }
+        });
         if(!scene) return res.status(404).json({ error: "Scene not found" });
         if(scene.project.organizationId !== (req.org.id || req.org._id)) return res.status(403).json({ error: "Unauthorized" });
         
         const project = scene.project;
-        const template = getTemplateByDomain(project.domain);
-
         if (scene.status === 'generating') {
             return res.status(400).json({ error: "This scene is already being generated." });
         }
@@ -172,7 +178,14 @@ export const regenerateScene = async (req, res) => {
 
         (async () => {
             try {
-                const finalPrompt = buildCinematicPrompt(promptOverride || scene.prompt, { tone: project.style }, template);
+                const templateStyle = project.template
+                    ? `${project.template.title}. ${project.template.systemPrompt}`
+                    : '';
+                const finalPrompt = buildCinematicPrompt(
+                    promptOverride || scene.prompt,
+                    { tone: project.style },
+                    { styleHints: templateStyle }
+                );
                 const videoUrl = await generateVideoVeoAsync(finalPrompt, 5, "1920x1080");
                 
                 await prisma.scene.update({
@@ -187,7 +200,11 @@ export const regenerateScene = async (req, res) => {
 
                 // We don't auto stitch here, user can trigger "re-render" separately if desired
             } catch (err) {
-                 console.error("Regenerate Scene Failed", err);
+                 console.error("Regenerate scene failed:", {
+                     sceneId,
+                     errorType: err.name,
+                     providerStatus: err.response?.status || null
+                 });
                  await prisma.scene.update({
                      where: { id: sceneId },
                      data: { status: 'failed' }
@@ -196,7 +213,8 @@ export const regenerateScene = async (req, res) => {
         })();
         
     } catch(err) {
-        res.status(500).json({ error: err.message });
+        console.error('Regenerate scene request failed:', err.name, err.code || '');
+        res.status(500).json({ error: 'Could not regenerate this scene.' });
     }
 }
 
@@ -217,13 +235,15 @@ export const generateReferenceImage = async (req, res) => {
         const CREDIT_COST = 1;
         
         const org = await prisma.organization.findUnique({ where: { id: req.org.id || req.org._id } });
+        if (!org) return res.status(404).json({ error: "Organization not found." });
         if (org.credits < CREDIT_COST) {
             return res.status(402).json({ error: `Insufficient credits. Generating a reference image requires ${CREDIT_COST} credits.` });
         }
 
-        // Use the first scene's prompt as the visual anchor
-        // Use the specialized imagePrompt if available, otherwise fallback to the first scene's prompt
-        const scenePrompt = project.imagePrompt || (project.scenes?.[0]?.prompt) || "A professional corporate visual";
+        const scenePrompt = project.imagePrompt || project.scenes?.[0]?.prompt;
+        if (!scenePrompt?.trim()) {
+            return res.status(400).json({ error: "This project has no valid visual prompt for a reference image." });
+        }
 
         const dimensionMap = {
             "16:9": "16:9",
@@ -254,8 +274,10 @@ export const generateReferenceImage = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Generate Reference Image Error:", error);
-        res.status(500).json({ error: error.message });
+        console.error("Generate Reference Image Error:", error.name, error.code || '');
+        res.status(error.response?.status === 503 ? 503 : 502).json({
+            error: error.message || 'Reference image generation failed.'
+        });
     }
 };
 

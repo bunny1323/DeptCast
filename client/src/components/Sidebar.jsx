@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useStore } from '../store/useStore';
-import { getWizardBootstrap } from '../services/api';
+import { getDepartmentsAcrossIndustries } from '../services/api';
 import { ProductionModal } from './features/ProductionModal';
 
 export const Sidebar = () => {
@@ -16,19 +16,18 @@ export const Sidebar = () => {
     const { activeOrg, logout, isProductionModalOpen, productionModalDept, openProductionModal, closeProductionModal } = useStore();
 
     const [departments, setDepartments] = useState([]);
+    const [departmentsLoading, setDepartmentsLoading] = useState(true);
+    const [departmentsError, setDepartmentsError] = useState('');
 
     useEffect(() => {
         const fetchNavData = async () => {
             try {
-                const data = await getWizardBootstrap();
-                // We expect data to be an array of sectors, but since we filtered it to IT,
-                // it should just be one sector or we can just flatten the departments
-                if (data && data.length > 0) {
-                    const itSector = data[0];
-                    setDepartments(itSector.departments || []);
-                }
+                setDepartments(await getDepartmentsAcrossIndustries());
             } catch (err) {
-                console.error("Failed to load departments navigation:", err);
+                console.error("Failed to load departments navigation:", err.response?.status || err.code || err.name);
+                setDepartmentsError(err.response?.data?.error || 'Departments could not be loaded.');
+            } finally {
+                setDepartmentsLoading(false);
             }
         };
         fetchNavData();
@@ -117,8 +116,12 @@ export const Sidebar = () => {
                             <span className="bg-brand text-white px-2 py-0.5 rounded-md text-[9px]">{departments.length}</span>
                         )}
                     </p>
-                    {departments.length === 0 ? (
-                        <div className="px-4 py-2 text-xs text-slate-500 italic">No departments loaded.</div>
+                    {departmentsLoading ? (
+                        <div className="px-4 py-2 text-xs text-slate-500" role="status">Loading departments...</div>
+                    ) : departmentsError ? (
+                        <div className="px-4 py-2 text-xs text-red-700" role="alert">{departmentsError}</div>
+                    ) : departments.length === 0 ? (
+                        <div className="px-4 py-2 text-xs text-slate-500 italic">No departments available.</div>
                     ) : (
                         departments.map((dept) => {
                             const isSelected = productionModalDept?.id === dept.id && isProductionModalOpen;

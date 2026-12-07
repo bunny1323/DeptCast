@@ -44,7 +44,9 @@ export const Team = () => {
             if (res.sentViaEmail) {
                 alert(`Success! Invitation sent to ${inviteEmail} via Resend.`);
             } else {
-                alert("Invite logged! (Check server terminal for the magic link because real email sending is disabled or failed)");
+                alert(res.inviteUrl
+                    ? `Email delivery is unavailable. Share this invitation link with ${inviteEmail}: ${res.inviteUrl}`
+                    : 'Email delivery is unavailable. Please contact your administrator.');
             }
             fetchMembers();
         } catch (err) {

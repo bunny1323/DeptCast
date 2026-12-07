@@ -2,10 +2,8 @@ import prisma from '../db.js';
 
 export const getWizardBootstrap = async (req, res) => {
     try {
-        // We fetch everything in one query using Prisma's powerful inclusion logic
-        // We fetch only the IT sector for the MVP
         const sectors = await prisma.sector.findMany({
-            where: { key: 'technology-software' },
+            orderBy: { name: 'asc' },
             include: {
                 departments: {
                     include: {
@@ -35,8 +33,10 @@ export const getWizardBootstrap = async (req, res) => {
             color: sector.color,
             departments: sector.departments.map(sd => ({
                 id: sd.department.id,
+                industryId: sector.id,
                 name: sd.department.name,
                 key: sd.department.key,
+                description: sd.department.description,
                 templates: sd.department.templates
             }))
         }));

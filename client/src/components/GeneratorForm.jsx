@@ -44,14 +44,14 @@ export function GeneratorForm() {
         seed: seed || undefined
       });
 
-      // The exact response depends on how Runway ML returns the task
-      // In a real scenario, this would likely be a task ID and we'd need to poll
-      // For this spec, we mock the result parsing
       const taskData = response.data.task;
-      
+      if (!taskData?.id || !taskData?.output?.[0]) {
+        throw new Error('The video service returned no completed video.');
+      }
+
       const newVideo = {
-        id: taskData?.id || Date.now().toString(),
-        url: taskData?.output?.[0] || 'https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_5mb.mp4', // Mock URL if unavailable directly
+        id: taskData.id,
+        url: taskData.output[0],
         prompt,
         settings: { style, resolution, duration, seed },
         timestamp: new Date().toISOString()

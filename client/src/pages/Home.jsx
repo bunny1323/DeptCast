@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { motion } from 'framer-motion';
-import { getDashboardStats, getDashboardSchedules, getWizardBootstrap } from '../services/api';
+import { getDashboardStats, getDashboardSchedules, getDepartmentsAcrossIndustries } from '../services/api';
 import { MessageSquare, Users, TrendingUp, Bell, ArrowRight, Video, Sparkles, FileText, CheckCircle2, Calendar, Clock, LayoutGrid, PenTool } from 'lucide-react';
 import { CreateScheduleModal } from '../components/features/CreateScheduleModal';
 import { cn } from '../lib/utils';
@@ -20,19 +20,16 @@ export const Home = () => {
 
     const loadData = async () => {
         try {
-            const [statData, scheduleData, wizardData] = await Promise.all([
+            const [statData, scheduleData, allDepartments] = await Promise.all([
                 getDashboardStats(),
                 getDashboardSchedules(),
-                getWizardBootstrap()
+                getDepartmentsAcrossIndustries()
             ]);
             setStats(statData);
             setSchedules(scheduleData);
-            
-            if (wizardData && wizardData.length > 0) {
-                setDepartments(wizardData[0].departments || []);
-            }
+            setDepartments(allDepartments);
         } catch (err) {
-            console.error("Dashboard Load Error", err);
+            console.error("Dashboard Load Error", err.response?.status || err.code || err.name);
         } finally {
             setLoading(false);
         }

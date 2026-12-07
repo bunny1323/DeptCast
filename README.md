@@ -11,10 +11,10 @@ The system is highly decoupled and consists of three main local services working
 - **Role:** Provides the Next-Gen UI for users to select their department, avatar, voice, and dimensions. Displays real-time status of backend video generation. Contains a 3D background using React Three Fiber.
 
 ### 2. Main Node.js Backend Server (Orchestrator)
-- **Tech Stack:** Node.js, Express, MySQL, Prisma ORM.
+- **Tech Stack:** Node.js, Express, PostgreSQL, Prisma ORM.
 - **Role:** Acts as the central nervous system.
   - Receives the frontend requests.
-  - Manages database state (Projects, Scenes, Users) using **Prisma** on **MySQL**.
+  - Manages database state (Projects, Scenes, Users) using **Prisma** on **PostgreSQL**.
   - Triggers the Python AutoGen microservice.
   - Orchestrates asynchronous polling to the OpenAI Sora API.
 
@@ -38,7 +38,7 @@ To run the application locally, you must run all three services simultaneously. 
 ### Environment Variables
 Ensure you have the following keys in your `server/.env` file:
 ```env
-DATABASE_URL="mysql://user:password@localhost:3306/video_ai"
+DATABASE_URL="postgresql://USERNAME:PASSWORD@HOST:5432/DATABASE_NAME"
 OPENAI_API_KEY="your_openai_api_key_here"
 GEMINI_API_KEY="your_gemini_key_here"
 PORT=5000
@@ -57,13 +57,29 @@ cd server
 # 2. Install dependencies
 npm install
 
-# 3. Synchronize your Prisma Schema with MySQL
-npx prisma db push
+# 3. Generate Prisma Client from the schema (no database changes)
+npx prisma generate
 
-# 4. Start the Node.js API
+# 4. Safely populate or update the industry, department, and blueprint catalog
+npm run db:seed
+
+# 5. Start the Node.js API
 npm start
 ```
 *(Runs on http://localhost:5000)*
+
+`npm run db:seed` first reads the existing catalog counts, then performs idempotent upserts and duplicate-safe link creation from the repository's verified catalog records. If interrupted, rerun it to complete the catalog; it does not reset the database or delete user, organization, or project data. The generic templates are retained under General Communications and are not linked to an industry without a verified mapping.
+
+In production, configure `DATABASE_URL`, `AUTOGEN_URL`, and the same non-empty `AUTOGEN_SECRET` on both the Node.js and AutoGen services. The Node service should point `AUTOGEN_URL` to the deployed FastAPI service.
+
+The repository does not include a Render Blueprint manifest. Configure the existing AutoGen web service in the Render dashboard with:
+
+- **Root Directory:** `server/autogen_service`
+- **Python version:** `3.11.11` (from `server/autogen_service/.python-version`)
+- **Build Command:** `python -m pip install -r requirements.txt`
+- **Start Command:** `python -m uvicorn main:app --host 0.0.0.0 --port $PORT`
+
+Set `GEMINI_API_KEY` and `AUTOGEN_SECRET` as service environment variables; never place their values in build commands or logs. Startup logs report the Python executable/version, AutoGen distribution versions, and Google/AutoGen import status without logging secrets.
 
 ---
 
@@ -109,7 +125,7 @@ npm run dev
 
 ## 💡 How the Flow Works
 1. From Terminal 3 (React), you submit a Video Request.
-2. Terminal 1 (Node.js) saves a Draft Project to MySQL, then sends the prompt to Terminal 2 (Python).
+2. Terminal 1 (Node.js) saves a Draft Project to PostgreSQL, then sends the prompt to Terminal 2 (Python).
 3. Terminal 2 spins up the Gemini-powered Agent Swarm to argue and refine the script, returning valid JSON to Node.js.
-4. Terminal 1 saves the Scenes to MySQL, dispatches generation jobs to OpenAI Sora API, and polls the status until completed.
+4. Terminal 1 saves the Scenes to PostgreSQL, dispatches generation jobs to OpenAI Sora API, and polls the status until completed.
 5. Terminal 3 displays the final videos as they complete!

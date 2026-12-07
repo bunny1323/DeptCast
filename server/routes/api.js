@@ -24,7 +24,7 @@ router.get("/health", (req, res) => {
 
 // Test Veo 3.3 Lite via Postman
 import { generateVideoVeoAsync } from '../services/veo.service.js';
-router.post("/test-veo", async (req, res) => {
+router.post("/test-veo", requireAuth, requireTenant, requireRole(['admin']), async (req, res) => {
   try {
     const { prompt, duration = 5, resolution = "1920x1080" } = req.body;
     if (!prompt) return res.status(400).json({ error: "Please provide a 'prompt' in the JSON body." });
@@ -34,8 +34,8 @@ router.post("/test-veo", async (req, res) => {
     
     res.json({ status: "success", videoUrl });
   } catch (error) {
-    console.error("Test Veo Error:", error);
-    res.status(500).json({ error: error.message || String(error) });
+    console.error("Test Veo Error:", error.name, error.response?.status || error.code || '');
+    res.status(502).json({ error: 'The video generation service is unavailable.' });
   }
 });
 

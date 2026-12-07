@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pyautogen[gemini]==0.2.35
+openai
+python-dotenv
+pydantic
+google-generativeai==0.8.6
+google-cloud-aiplatform==1.91.0
+Pillow==13.0.0
+jsonschema

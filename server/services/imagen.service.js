@@ -31,7 +31,7 @@ export const generateReferenceImageAsync = async (prompt, aspectRatio = "16:9") 
     try {
         const modelName = "imagen-4.0-generate-001";
         const response = await axios.post(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predict?key=${API_KEY}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predict`,
             {
                 instances: [
                     { prompt: prompt }
@@ -42,7 +42,10 @@ export const generateReferenceImageAsync = async (prompt, aspectRatio = "16:9") 
                 }
             },
             {
-                headers: { 'Content-Type': 'application/json' }
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': API_KEY
+                }
             }
         );
 
@@ -59,8 +62,7 @@ export const generateReferenceImageAsync = async (prompt, aspectRatio = "16:9") 
             const publicDir = path.join(__dirname, '..', 'public');
             const outputDir = path.join(publicDir, 'outputs');
             
-            if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir);
-            if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir);
+            fs.mkdirSync(outputDir, { recursive: true });
             
             const filename = `imagen-ref-${Date.now()}-${Math.floor(Math.random() * 1000)}.jpg`;
             const localPath = path.join(outputDir, filename);
@@ -74,12 +76,12 @@ export const generateReferenceImageAsync = async (prompt, aspectRatio = "16:9") 
             throw new Error("Failed to generate image: Invalid response structure.");
         }
     } catch (error) {
-        const errMsg = error.response?.data?.error?.message || error.message;
-        console.error("[Imagen 3] Error:", errMsg);
-        console.warn("[Imagen 3] Falling back to placeholder image to prevent pipeline blockage.");
-        
-        // Return a beautiful dynamic placeholder image to keep the UI flowing
-        const fallbackId = Math.floor(Math.random() * 10) + 1;
-        return `https://picsum.photos/seed/${fallbackId}/1920/1080`;
+        const status = error.response?.status || null;
+        console.error("[Imagen 3] Reference image generation failed:", { status, errorType: error.name });
+        throw new Error(
+            status
+                ? `Reference image generation failed (provider status ${status}).`
+                : 'Reference image generation failed. Please try again.'
+        );
     }
 };

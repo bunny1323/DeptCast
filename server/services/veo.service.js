@@ -19,23 +19,12 @@ export const generateVideoVeoAsync = async (prompt, targetDuration = 5, resoluti
     if (resolution === "1080x1920") aspectRatio = "9:16";
     if (resolution === "1080x1080") aspectRatio = "1:1";
 
-    // CREDIT SAVING: If MOCK_VEO is enabled, bypass the API call
-    if (process.env.MOCK_VEO === 'true') {
-        console.log(`[Google Veo] MOCK MODE ENABLED: Bypassing credit usage.`);
-        await delay(2000);
-        return "https://www.w3schools.com/html/mov_bbb.mp4";
-    }
-
     const API_KEY = process.env.GEMINI_API_KEY;
     if (!API_KEY) {
         throw new Error("GEMINI_API_KEY is missing from environment variables.");
     }
 
-    console.log(`[Google AI Studio - Veo] Starting Task: Target Duration ${targetDuration}s, Aspect Ratio: ${aspectRatio}`);
-    console.log(`[Google AI Studio - Veo] Prompt: ${prompt}`);
-    if (referenceImageUrl) {
-        console.log(`[Google AI Studio - Veo] Using reference image: ${referenceImageUrl}`);
-    }
+    console.log(`[Google AI Studio - Veo] Starting generation. Duration: ${targetDuration}s, aspect ratio: ${aspectRatio}`);
 
     try {
         console.log(`[Google AI Studio - Veo] Initiating generation via Gemini API...`);
@@ -46,35 +35,23 @@ export const generateVideoVeoAsync = async (prompt, targetDuration = 5, resoluti
 
         const instanceData = { prompt: prompt };
         
-        // If a reference image is provided, fetch it locally and encode to base64
+        // If a reference image is provided, encode it for the generation request.
         if (referenceImageUrl) {
-            try {
-                // Determine absolute path of the reference image
-                const publicDir = path.join(__dirname, '..', 'public');
-                const imagePath = path.join(publicDir, referenceImageUrl.replace(/^\//, ''));
-                
-                if (fs.existsSync(imagePath)) {
-                    const imageBuffer = fs.readFileSync(imagePath);
-                    const base64Data = imageBuffer.toString('base64');
-                    // Get mime type from extension
-                    const ext = path.extname(imagePath).toLowerCase();
-                    const mimeType = ext === '.png' ? 'image/png' : 'image/jpeg';
-                    
-                    instanceData.image = {
-                        bytesBase64Encoded: base64Data,
-                        mimeType: mimeType
-                    };
-                } else {
-                    console.warn(`[Google AI Studio - Veo] Reference image not found at ${imagePath}. Proceeding without it.`);
-                }
-            } catch (err) {
-                console.warn(`[Google AI Studio - Veo] Error processing reference image: ${err.message}`);
+            const publicDir = path.join(__dirname, '..', 'public');
+            const imagePath = path.join(publicDir, referenceImageUrl.replace(/^\//, ''));
+            if (!fs.existsSync(imagePath)) {
+                throw new Error("The project's reference image is not available on this server.");
             }
+            const imageBuffer = fs.readFileSync(imagePath);
+            const base64Data = imageBuffer.toString('base64');
+            const ext = path.extname(imagePath).toLowerCase();
+            const mimeType = ext === '.png' ? 'image/png' : 'image/jpeg';
+            instanceData.image = { bytesBase64Encoded: base64Data, mimeType };
         }
 
         // POST to Gemini API
         const response = await axios.post(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predictLongRunning?key=${API_KEY}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predictLongRunning`,
             {
                 instances: [instanceData],
                 parameters: {
@@ -83,28 +60,33 @@ export const generateVideoVeoAsync = async (prompt, targetDuration = 5, resoluti
                 }
             },
             {
-                headers: { 'Content-Type': 'application/json' }
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': API_KEY
+                }
             }
         );
-
-console.log("[Google AI Studio - Veo] Request Sent. Response:", response.data);
 
 // Handle Long Running Operation (LRO) polling
 if (response.data && response.data.name) {
     const operationName = response.data.name;
-    console.log(`[Google AI Studio - Veo] Operation created: ${operationName}. Polling for completion...`);
+    console.log("[Google AI Studio - Veo] Generation operation created.");
 
     let isDone = false;
     let finalVideoUrl = null;
+    let attempts = 0;
+    const maxPollAttempts = 90;
 
-    while (!isDone) {
+    while (!isDone && attempts < maxPollAttempts) {
         await delay(10000); // Poll every 10 seconds
 
         const pollRes = await axios.get(
-            `https://generativelanguage.googleapis.com/v1beta/${operationName}?key=${API_KEY}`
+            `https://generativelanguage.googleapis.com/v1beta/${operationName}`,
+            { headers: { 'x-goog-api-key': API_KEY } }
         );
 
         const op = pollRes.data;
+        attempts += 1;
 
         if (op.done) {
             isDone = true;
@@ -135,7 +117,9 @@ if (response.data && response.data.name) {
     }
 
     if (!finalVideoUrl) {
-        console.log("[Google AI Studio - Veo] Full response payload:", JSON.stringify(op, null, 2));
+        if (!isDone) {
+            throw new Error("Veo generation did not finish before the polling timeout.");
+        }
         throw new Error("Veo completed but no video URI or bytes were found in the response.");
     }
 
@@ -144,14 +128,14 @@ if (response.data && response.data.name) {
     if (finalVideoUrl.startsWith('http')) {
         console.log(`[Google AI Studio - Veo] Downloading video from restricted URL...`);
         try {
-            const downloadRes = await axios.get(`${finalVideoUrl}${finalVideoUrl.includes('?') ? '&' : '?'}key=${API_KEY}`, {
+            const downloadRes = await axios.get(finalVideoUrl, {
+                headers: { 'x-goog-api-key': API_KEY },
                 responseType: 'arraybuffer'
             });
 
             const publicDir = path.join(__dirname, '..', 'public');
             const outputDir = path.join(publicDir, 'outputs');
-            if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir);
-            if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir);
+            fs.mkdirSync(outputDir, { recursive: true });
 
             const filename = `veo-download-${Date.now()}-${Math.floor(Math.random() * 1000)}.mp4`;
             const localPath = path.join(outputDir, filename);
@@ -160,10 +144,11 @@ if (response.data && response.data.name) {
             console.log(`[Google AI Studio - Veo] Downloaded to: ${localPath}`);
             return `/outputs/${filename}`;
         } catch (downloadError) {
-            console.error("[Google AI Studio - Veo] Download failed:", downloadError.message);
-            // If download fails, we still return the URL as a fallback, 
-            // though ffmpeg might fail later.
-            return finalVideoUrl;
+            console.error("[Google AI Studio - Veo] Video download failed:", {
+                status: downloadError.response?.status || null,
+                error: downloadError.message
+            });
+            throw new Error("Veo generated a video, but it could not be downloaded for rendering.");
         }
     }
 
@@ -177,26 +162,33 @@ if (response.data && response.data.name) {
     if (finalVideoUrl) {
         // Also download for immediate response
         if (finalVideoUrl.startsWith('http')) {
-            const downloadRes = await axios.get(`${finalVideoUrl}${finalVideoUrl.includes('?') ? '&' : '?'}key=${API_KEY}`, {
+            const downloadRes = await axios.get(finalVideoUrl, {
+                headers: { 'x-goog-api-key': API_KEY },
                 responseType: 'arraybuffer'
             });
             const publicDir = path.join(__dirname, '..', 'public');
             const outputDir = path.join(publicDir, 'outputs');
+            fs.mkdirSync(outputDir, { recursive: true });
             const filename = `veo-immediate-${Date.now()}.mp4`;
             fs.writeFileSync(path.join(outputDir, filename), Buffer.from(downloadRes.data));
             return `/outputs/${filename}`;
         }
         return finalVideoUrl;
     } else {
-        console.log("[Google AI Studio - Veo] Full immediate response payload:", JSON.stringify(response.data, null, 2));
         throw new Error("Could not extract video URL from immediate response.");
     }
 }
 
     } catch (error) {
-    // Axios errors have detailed response data
-    const errMsg = error.response?.data?.error?.message || error.message;
-    console.error("[Google AI Studio - Veo] Error:", errMsg);
-    throw new Error(`Google AI Studio Veo Error: ${errMsg}`);
+    const status = error.response?.status || null;
+    console.error("[Google AI Studio - Veo] Generation failed:", {
+        status,
+        errorType: error.name
+    });
+    throw new Error(
+        status
+            ? `Video generation failed (provider status ${status}).`
+            : 'Video generation failed. Please try again.'
+    );
 }
 };

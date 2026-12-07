@@ -6,9 +6,9 @@ import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY || 're_placeholder_key');
 
 if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== 're_placeholder_key') {
-  console.log(`[INIT] Resend initialized with key: ${process.env.RESEND_API_KEY.substring(0, 5)}...`);
+  console.log('[INIT] Resend email delivery is configured.');
 } else {
-  console.log(`[INIT] Resend initialized with MOCK key. Real emails will NOT be sent.`);
+  console.log('[INIT] Resend email delivery is not configured.');
 }
 
 // Get current org details (uses requireTenant middleware, so req.org is populated)
@@ -224,13 +224,13 @@ export const inviteUser = async (req, res) => {
         ? `${req.protocol}://${req.get('host')}`
         : 'http://localhost:5173'
     );
-    const inviteUrl = `${frontendUrl}/invite?token=${rawToken}&email=${email}`;
+    const inviteUrl = `${frontendUrl}/invite?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(email)}`;
 
     let sentViaEmail = false;
     if (process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== 're_placeholder_key') {
       try {
-        console.log(`[RESEND] Attempting to send invite to ${email} using key starting with ${process.env.RESEND_API_KEY.substring(0, 5)}...`);
-        const { data, error } = await resend.emails.send({
+        console.log('[RESEND] Sending workspace invitation email.');
+        const { error } = await resend.emails.send({
           from: 'onboarding@resend.dev', // Ensure domain is verified in Resend dashboard!
           to: email,
           subject: `Invitation to join ${req.org.name}`,
@@ -247,33 +247,28 @@ export const inviteUser = async (req, res) => {
         });
         
         if (error) {
-          console.error("[RESEND ERROR] Failed to send email:", error.message || error);
-          if (error.name === 'validation_error') console.error("[RESEND TIP] This usually means you need to verify your domain or the recipient is not in your test list.");
+          console.error("[RESEND ERROR] Invitation email delivery failed:", error.name || 'Unknown error');
         } else {
-          console.log(`[RESEND SUCCESS] Email sent! ID: ${data?.id}`);
+          console.log('[RESEND SUCCESS] Invitation email delivered.');
           sentViaEmail = true;
         }
       } catch (err) {
-        console.error("Resend Exception:", err);
+        console.error("Resend exception:", err.name || 'Unknown error');
       }
     } 
     
     if (!sentViaEmail) {
-      console.log(`\n\n=== 📧 MOCK EMAIL LOG ===\n`);
-      console.log(`To: ${email}`);
-      console.log(`Workspace: ${req.org.name}`);
-      console.log(`Role: ${role}`);
-      console.log(`Join Link: ${inviteUrl}`);
-      console.log(`\n=========================\n\n`);
+      console.warn('Invitation was created but could not be emailed. The authorized administrator can share the returned invitation link.');
     }
 
     res.status(201).json({ 
       message: 'Invite processed', 
       sentViaEmail,
-      email 
+      email,
+      ...(!sentViaEmail && { inviteUrl })
     });
   } catch (err) {
-    console.error(err);
+    console.error('Invite processing failed:', err.code || err.name);
     res.status(500).json({ error: 'Server error' });
   }
 };
